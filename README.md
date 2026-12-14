@@ -38,6 +38,7 @@ emulation of QM's node analysed with QM's own code).
 | What did QM's hardware show? | Measurement-induced dephasing is **unresolved** at the calibrated readout amplitude (Γm ≲ 4×10⁴ s⁻¹). The readout leaves a large **coherent, A-state-dependent phase** on D (ac-Stark ring-up/ring-down plus static ZZ). |
 | Does our model of that phase hold up? | Fitted on the Ramsey arm only, it predicts the held-out echo/XY4/CPMG-8 phases (chip 2: 0.10–0.14 rad RMS vs 0.28–0.47 rad for "no phase") and the A-in-\|+⟩ runs it never saw. |
 | What is the largest removable error? | The **ring-down wait after the tone**, where QM's protocol (like most) applies no pulses. Standard DD over the whole window cuts D's infidelity about 2.3× in simulation, more than feeding forward A's outcome. |
+| Willow-like re-target (0.7 µs window, Dec 2026)? | XY4/XY8 sit on the T₁ floor (3.5×10⁻³ vs 3.42×10⁻³) for 1/f and static ZZ; CMA-ES helps at equal n only under strong readout-crosstalk photon noise (Γm = 10⁶ s⁻¹: ratio 1.10 at n = 4; exploratory). This set the decision rule QM's run was judged by. |
 | What should QM run next? | One change to their node: whole-window arms (`XY4w`, `XY8w`, `CPMG8w`) in [`hardware/qm_code/proposed/`](hardware/qm_code/proposed/), with predicted outcomes from the emulation. |
 
 All numbers trace to runs pinned in [`report/runs.json`](report/runs.json) (Scenarios A/B) and
@@ -50,14 +51,28 @@ All numbers trace to runs pinned in [`report/runs.json`](report/runs.json) (Scen
 | `report/merged.tex`, `report/refs.bib` | The final report: one IEEE-conference LaTeX file (paper + supplement) and its bibliography |
 | `report/generated/` | Tables and number macros embedded verbatim in `merged.tex` (never hand-edited) |
 | `figures/` | Every figure the report uses (`qm_*` are QM's, the rest are ours) |
-| `src/ddopt/` | Simulator library; `scenario_c.py` (D during A's readout) and `mid_twin.py` (emulation of QM's node) are new |
-| `configs/` | Scenario configurations; `scenario_c_chip{1,2}.json` carry QM's device numbers with sources |
+| `src/ddopt/` | Simulator library; `measurement.py` (Willow re-target), `scenario_c.py` (D during A's readout, hardware-informed) and `mid_twin.py` (emulation of QM's node) |
+| `configs/` | Scenario configurations; `willow_measurement.json` (Willow re-target); `scenario_c_chip{1,2}.json` carry QM's device numbers with sources |
 | `scripts/` | `run_*.py` experiments, `make_report_artifacts.py` (midterm tables), `make_final_artifacts.py` (final tables/figures), `manuscript.py` (checks) |
 | `results/<run_id>/` | Immutable run outputs with checksums |
 | `hardware/` | QM's data (`data/`, `raw/`), report and figures, QM's code (`qm_code/`, plus the proposed change in `qm_code/proposed/`), our analysis (`analysis/`, `results/`) |
 | `docs/` | Conventions, plans, progress log, the protocol sent to QM; midterm review documents in `docs/archive/` |
 | `qua/` | Our SDK-free QUA schedule translator (not hardware tested) |
 | `tests/` | Unit and integration tests |
+
+## Willow re-target (13 Dec 2026)
+
+On feedback from QM (Gilad Sivan), the model was re-targeted to Willow-referenced parameters (T₁ = 68 µs,
+T₂,CPMG = 89 µs), a 0.7 µs window inside an ancilla readout, and dedicated 1/f, ZZ and measurement-induced-dephasing
+sweeps; its prediction table is what QM's hardware run tested. Study and figures:
+[`docs/WILLOW_MEASUREMENT_WINDOW.md`](docs/WILLOW_MEASUREMENT_WINDOW.md); meeting notes:
+[`docs/MEETING_PREP_GILAD.md`](docs/MEETING_PREP_GILAD.md); code: `src/ddopt/measurement.py`, `scripts/run_willow.py`,
+`scripts/make_willow_figures.py`, `configs/willow_measurement.json`.
+
+```bash
+for e in window one_over_f zz mid mid_hw; do python scripts/run_willow.py --exp $e; done
+python scripts/make_willow_figures.py
+```
 
 ## Contents
 

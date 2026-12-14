@@ -6,6 +6,19 @@ All notable changes to this project are documented here. The format follows
 the pinned runs in `report/runs.json`, not by the package version.
 
 ## [Unreleased]
+### Added (final report, 15 Dec 2026)
+- QM's hardware data, report and code (`hardware/`), our analysis (`hardware/analysis/`), Scenario C
+  (`ddopt.scenario_c`, `scripts/run_scenario_c.py`), emulation of QM's node (`ddopt.mid_twin`,
+  `scripts/run_mid_twin.py`), proposed node change (`hardware/qm_code/proposed/`).
+- `report/merged.tex` is now the final report (IEEE conference); midterm kept as tag `midterm-2026-10-27`.
+### Added (Willow re-target, 13 Dec 2026)
+- Willow measurement-window study (exploratory): `ddopt.measurement` (residual ZZ, ancilla
+  initial state and measurement-induced transitions, readout-crosstalk ac-Stark shift and photon
+  shot noise), `configs/willow_measurement.json`, `scripts/run_willow.py`,
+  `scripts/make_willow_figures.py`, nine pinned runs `results/willow_*` (0.7 us and 2 us windows), figures
+  `fig_willow_*`, tests `tests/test_measurement.py`.
+- Docs: `WILLOW_MEASUREMENT_WINDOW.md`, `MID_EXPERIMENT_PROTOCOL.md` (hardware proposal, NOT RUN),
+  `MEETING_PREP_GILAD.md`; manuscript supplement section on the study.
 
 ## [0.1.1] - 2026-10-27
 
@@ -25,7 +38,7 @@ the pinned runs in `report/runs.json`, not by the package version.
 
 ## [0.1.0] - 2026-10-27
 
-### Added
+### Added (Willow re-target, 13 Dec 2026)
 - `ddopt` library: two-sided PSD noise models and exact samplers, generalized filter functions,
   PTM channels with amplitude damping, canonical DD sequences with timing/grid validation,
   finite-pulse Monte-Carlo simulator with virtual-Z, synthetic spectroscopy with held-out scoring,

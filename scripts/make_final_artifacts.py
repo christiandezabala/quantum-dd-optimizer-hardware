@@ -198,9 +198,8 @@ sys.path.insert(0, str(ROOT / "src"))
 import make_figures as MF  # noqa: E402
 MF.FIG = ROOT / "figures"
 MF.fig_phase_model(); MF.fig_feedforward(); MF.fig_scenario_c(); MF.fig_schedule()
-for src, dst in (("fig1_sequence", "qm_fig_sequence"), ("figA_chip2_grid", "qm_fig_chip2_grid"),
-                 ("fig_readout_pulses", "qm_fig_readout_pulses")):
-    shutil.copyfile(ROOT / "hardware/data/figures" / f"{src}.pdf", ROOT / "figures" / f"{dst}.pdf")
+# QM's three figures used in the report live only in figures/qm_fig_*.pdf (copied once from QM's files; the rest of
+# QM's figures are in hardware/data/figures/).
 print("wrote", sorted(p.name for p in GEN.glob("*.tex")))
 
 # PNG copies for the website (scripts/build_site.py needs figures/<name>.png for every figure in merged.tex)

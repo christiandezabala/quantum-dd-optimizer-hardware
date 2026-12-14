@@ -42,7 +42,7 @@ def fig_phase_model():
         ax.set_title(f"{'Chip 2' if chip == 'chip2' else 'Chip 1'}, A in |{prep}>, a = a_cal", fontsize=8, color=INK)
     axes[0].legend(loc="lower left", fontsize=7)
     fig.tight_layout()
-    fig.savefig(FIG / "fig_phase_model.pdf")
+    fig.savefig(FIG / "fig_phase_model.pdf", metadata={"CreationDate": None})
     plt.close(fig)
 
 
@@ -70,7 +70,7 @@ def fig_feedforward():
     h, l = axes[0].get_legend_handles_labels()
     fig.legend(h, l, loc="upper center", ncol=3, fontsize=7)
     fig.tight_layout(rect=(0, 0, 1, 0.9))
-    fig.savefig(FIG / "fig_feedforward.pdf")
+    fig.savefig(FIG / "fig_feedforward.pdf", metadata={"CreationDate": None})
     plt.close(fig)
 
 
@@ -117,7 +117,7 @@ def fig_scenario_c():
     axes[0].set_ylim(0.005, 0.02)
     fig.legend(loc="lower center", ncol=4, fontsize=6.3, bbox_to_anchor=(0.5, -0.01))
     fig.tight_layout(rect=(0, 0.17, 1, 1))
-    fig.savefig(FIG / "fig_scenario_c.pdf")
+    fig.savefig(FIG / "fig_scenario_c.pdf", metadata={"CreationDate": None})
     plt.close(fig)
 
 
@@ -140,7 +140,7 @@ def fig_budget():
     ax.legend(fontsize=7, loc="lower right")
     ax.grid(axis="y", visible=False)
     fig.tight_layout()
-    fig.savefig(FIG / "fig_budget_chip2.pdf")
+    fig.savefig(FIG / "fig_budget_chip2.pdf", metadata={"CreationDate": None})
     plt.close(fig)
 
 
@@ -170,7 +170,7 @@ def fig_schedule():
     ax.set_ylabel("frequency shift (kHz)")
     ax.legend(fontsize=7, loc="center right", bbox_to_anchor=(0.83, 0.42))
     fig.tight_layout()
-    fig.savefig(FIG / "fig_schedule_chip2.pdf")
+    fig.savefig(FIG / "fig_schedule_chip2.pdf", metadata={"CreationDate": None})
     plt.close(fig)
 
 

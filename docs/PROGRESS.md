@@ -86,6 +86,14 @@ Addresses `docs/archive/RELEASE_REVIEW.md` S1-S15 / N1-N9 and `docs/archive/EVID
 - **Validation (local, Python 3.13.17):** `python -m pytest -q` -> 313 passed, 1 skipped (QUA SDK absent). `PYTHON=python3 bash scripts/build_report.sh` in a clean copy -> exit 0, `merged.pdf`/`combined_report.pdf` 9 pages = main 5 + supplement 4; Overleaf ZIP compiles standalone and from the repo root; 0 undefined refs, 0 overfull boxes, 0 Type 3 fonts, 0 duplicate PDF anchors. All 9 pages rendered and inspected.
 - **Blocked:** deleting `claude/focused-archimedes-4i4x55` (0 unique commits, ancestor of main) was refused by the session's git proxy; needs the owner (GitHub UI).
 
+## 2026-12-13 Willow re-target and measurement-window experiments (exploratory)
+- Mentor feedback (Gilad Sivan, Quantum Machines, Dec 9): simplify so the readout starts at t = 0 with DD entirely inside it; state initial states of ancilla and data; run 1/f and ZZ experiments; design a measurement-induced dephasing experiment; add text to every figure.
+- New: `src/ddopt/measurement.py`, `tests/test_measurement.py` (8 tests), `configs/willow_measurement.json`, `scripts/run_willow.py`, `scripts/make_willow_figures.py`, docs `WILLOW_MEASUREMENT_WINDOW.md`, `MID_EXPERIMENT_PROTOCOL.md`, `MEETING_PREP_GILAD.md`; supplement section `supp:willow` in `report/merged.tex`.
+- Runs (all `git.dirty = false`): `willow_window_20261213T231917Z_5768392eae1b`, `willow_one_over_f_20261213T231942Z_21d6b23c1cba`, `willow_zz_20261213T232105Z_eca01d94755e`, `willow_mid_20261213T232009Z_926e3a8cfa5d`, `willow_mid_hw_20261213T232155Z_fe0c9bddda45`.
+- Result: at 0.7 us XY4/XY8 sit on the T1 floor for 1/f and static ZZ; CMA-ES helps at equal n only for strong readout-crosstalk photon noise (Gamma_m = 1e6/s: ratios 1.10 at n = 4, 1.03 at n = 8; exploratory).
+- Validation: `python -m pytest -q` -> all non-LaTeX tests pass; the two LaTeX compile tests fail in this container only because `IEEEtran.cls`/bst are not installed (pre-existing, unrelated). `python scripts/manuscript.py check` passes. The new supplement section was compiled under `article` to check its LaTeX; full IEEE build left to CI.
+- 2026-12-13 (later): on request, every Willow sweep was rerun in the original 2 us window (`run_willow.py --T 2e-6`; runs `willow_{one_over_f,zz,mid,mid_hw}_T2us_*`, all `git.dirty = false`; a first attempt was discarded unexamined-for-claims because the figure script was edited mid-run, which marked the manifests dirty). Result: CMA-ES never significantly better at 2 us (max ratio 1.03 [0.98, 1.09]). Added the "sweep" definition to `WILLOW_MEASUREMENT_WINDOW.md`.
+
 ## 2026-12-14 Hardware data (QM) and Scenario C (lead: Christian De Zabala F., with Claude)
 - QM (Gilad Sivan) ran the measurement-induced-dephasing protocol on two fixed-frequency transmon pairs and shared data,
   code and report. Copied verbatim to `hardware/data/` (fit CSVs, QM_mid_report.pdf), `hardware/raw/` (A|+> single shots)
@@ -104,10 +112,11 @@ Addresses `docs/archive/RELEASE_REVIEW.md` S1-S15 / N1-N9 and `docs/archive/EVID
   Whole-window canonical DD + calibrated VZ beats the as-run protocol by ~2.3x in the model.
 
 ## 2026-12-14/15 Final report, protocol-exact emulation, repository cleanup (lead: Christian De Zabala F., with Claude)
-- Willow re-target code (`ddopt.measurement`, runs `willow_mid_hw_*` cited in the pre-read and in
-  `docs/MID_EXPERIMENT_PROTOCOL.md`) is **not on GitHub**: no branch, file or commit in `udsy19/quantum-dd-optimizer` or
-  `christiandezabala/quantum-dd-optimizer-hardware` contains it (checked 14 Dec 2026, all branches). Status PENDING until its
-  author pushes it; the report quotes its numbers from the pre-read only.
+- Willow re-target code was missing from GitHub on 14 Dec (checked all branches of both repositories); the owner pushed it to
+  the fork's `main` the same evening as `willow-changed-files/` (commit d7cadaf). It was merged and moved into place
+  (`src/ddopt/measurement.py`, `scripts/run_willow.py`, `scripts/make_willow_figures.py`, `configs/willow_measurement.json`,
+  `tests/test_measurement.py`, `figures/fig_willow_*`, nine `results/willow_*` runs, three docs); all nine runs pass
+  `ddopt.provenance.load_run` checksum verification, and the report now cites them directly.
 - `src/ddopt/mid_twin.py` + `scripts/run_mid_twin.py`: shot-level emulation of QM's node 06w (same settings, pi centres from
   QM's `arm_window`, cal arms, 8 phases, QM's shot counts, A-dependent D readout, A's single-shot I), analysed with QM's
   unmodified `analyse()`. Validation against QM's grid and A-in-|+> data, predictions for the proposed whole-window arms.

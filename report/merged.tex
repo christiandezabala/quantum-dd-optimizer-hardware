@@ -453,8 +453,8 @@ standard sequence and the floor should be computed before optimizing.
 For QM we re-ran the benchmark on Willow-like parameters with a $0.7\,\mu$s window \cite{PreRead2026}. CMA-ES ratios stayed
 at 0.996--0.999 unless we added a large measurement-induced dephasing rate, $\Gamma_m=10^6\,$s$^{-1}$, where it reached
 1.10 [1.02, 1.18] at $n=4$ (exploratory). We pre-registered a rule for QM's run: $\Gamma_m\lesssim10^5\,$s$^{-1}$ means no room
-for optimized DD, $\Gamma_m\gtrsim3\times10^5\,$s$^{-1}$ means a hardware test is worth running. The code of that re-target is
-not in the repository (Supplement~\ref{supp:limits}), so its numbers are quoted from the pre-read only.
+for optimized DD, $\Gamma_m\gtrsim3\times10^5\,$s$^{-1}$ means a hardware test is worth running. Details and runs are in
+Supplement~\ref{supp:willow}.
 
 \section{The hardware experiment}
 \label{sec:hw}
@@ -1098,6 +1098,63 @@ $T$ ($\mu$s) & $n$ & Feasible & Infeasible & Max shift (ns) & Min gap (ns)\\\mid
 \bottomrule\end{tabular}}\end{table}
 % <<< END GENERATED report/generated/feasibility_table.tex
 
+\section{Exploratory Willow re-target: DD during an ancilla measurement}
+\label{supp:willow}
+\emph{Added on 13 Dec 2026 on feedback from QM; exploratory, simulation only, not pre-registered.}
+We re-target the model to a flux-tunable transmon with a tunable coupler using Google's published Willow
+means ($T_1=68\,\mu$s, $T_{2,\rm CPMG}=89\,\mu$s, 25\,ns XY rotations) as reference values, and replace the
+$2\,\mu$s window by the $0.7\,\mu$s window of a surface-code measurement (500\,ns readout plus 160\,ns reset).
+The 1/f amplitude is chosen so that a CPMG train with an assumed $1\,\mu$s spacing reaches $1/e$ at 89\,$\mu$s.
+Both qubits start in $|0\rangle$; the ancilla A is prepared in $|0\rangle$, $|1\rangle$ or $|+\rangle$ and the data
+qubit D's channel is scored by $1-F_{\rm avg}$ (also reported for the input $|{+}x\rangle$). The readout of A starts
+at $t=0$ and the whole DD window on D lies inside it (Fig.~\ref{fig:willowcirc}). Inside the window D sees 1/f noise,
+residual ZZ to A (time dependent if A decays or undergoes a measurement-induced transition), and crosstalk photons
+that produce an unknown ac-Stark shift plus shot noise of steady-state rate $\Gamma_m=8\chi^2\bar n/\kappa$
+($\chi/2\pi=0.3$\,MHz, $\kappa/2\pi=5$\,MHz assumed). Baselines are selected on training draws, CMA-ES (timing+phase,
+800 evaluations, one training run) starts at CPMG, and all arms are scored on held-out seeds 9001--9003.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{fig_willow_circuit_sim.pdf}
+\caption{Simulated circuit. A and D are reset; A is prepared in $|0\rangle$, $|1\rangle$ or $|+\rangle$ and D in
+$|{+}x\rangle$ (the metric averages over all inputs of D). Readout of A starts at $t=0$; the DD sequence on D
+(XY8, $n=8$ shown) runs entirely inside the $0.7\,\mu$s measurement window, after which D is scored.}
+\label{fig:willowcirc}
+\end{figure}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{fig_willow_window.pdf}
+\caption{Old $2\,\mu$s versus Willow $0.7\,\mu$s window under 1/f noise and $T_1$ only: held-out infidelity at equal
+$n$. XY4/XY8 sit on the $T_1$ floor (dashed) in both windows; CMA-ES (run at $n=4,8$) does not improve on them;
+CPMG/UDD degrade with $n$ through the 0.5\% amplitude error.}
+\label{fig:willowwin}
+\end{figure}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{fig_willow_mid.pdf}
+\caption{Readout-crosstalk dephasing sweep at $T=0.7\,\mu$s. Left: held-out infidelity versus $\Gamma_m$ for free
+evolution, Hahn, the training-selected canonical sequence at $n=4,8,16$ and CMA-ES (diamonds). Right: ratio
+$\epsilon_{\rm sel}/\epsilon_{\rm CMA}$ with pooled paired-bootstrap 95\% intervals ($>1$ favours CMA-ES).}
+\label{fig:willowmid}
+\end{figure}
+
+\paragraph{Findings} Shortening the window lowers every error by about $3\times$; at $0.7\,\mu$s XY4/XY8 reach
+$3.57$, $3.50$ and $3.47\times10^{-3}$ at $n=4,8,16$ against a $T_1$ floor of $3.42\times10^{-3}$, and CMA-ES gives ratios
+0.996 and 0.999 (Fig.~\ref{fig:willowwin}). Sweeping the 1/f amplitude up to $30\times$ leaves $n=16$ XY8 within
+$1.5\times10^{-3}$ of the floor. Static residual ZZ up to 1\,MHz is fully echoed by any DD sequence; with
+measurement-induced ancilla jumps at 1\,MHz a residual remains ($5.3\times10^{-3}$ at $n=8$, A in $|1\rangle$) but CMA-ES
+is worse than the selected baseline (ratio 0.92 [0.90, 0.94]). Crosstalk photon noise is the only source that keeps DD
+off the floor (Fig.~\ref{fig:willowmid}); more pulses help most ($n=16$: $4.56\times10^{-3}$ at $\Gamma_m=10^5\,$s$^{-1}$),
+and CMA-ES beats the canonical sequence at equal $n$ only at the strongest setting, $\Gamma_m=10^6\,$s$^{-1}$ (ratios 1.10
+[1.02, 1.18] at $n=4$ and 1.03 [1.01, 1.06] at $n=8$). These two cells are exploratory (one training run, 12 optimized
+cells inspected). Repeating every sweep in the original $2\,\mu$s window gives the same picture with larger errors and no significant CMA-ES gain anywhere (largest ratio 1.03 [0.98, 1.09]; \repopath{results/willow\_mid\_T2us\_20261213T234406Z\_0ccc03a07ee7}). Whether hardware is in that regime was the purpose of the measurement-induced dephasing experiment
+(\repopath{docs/MID\_EXPERIMENT\_PROTOCOL.md}); QM ran it on 14 Dec 2026 and found it is not (Sec.~\ref{sec:hw}). Runs: \repopath{results/willow\_window\_20261213T231917Z\_5768392eae1b},
+\repopath{results/willow\_one\_over\_f\_20261213T231942Z\_21d6b23c1cba}, \repopath{results/willow\_zz\_20261213T232105Z\_eca01d94755e},
+\repopath{results/willow\_mid\_20261213T232009Z\_926e3a8cfa5d}, \repopath{results/willow\_mid\_hw\_20261213T232155Z\_fe0c9bddda45}
+(the prediction table sent to QM) and their $2\,\mu$s counterparts \repopath{results/willow\_*\_T2us\_*}.
+
 \section{Limitations, code status and provenance}
 \label{supp:limits}
 \begin{itemize}
@@ -1109,10 +1166,11 @@ heating are not modelled. Pulse error is incoherent with the RB error as an uppe
 \item The tone-off ZZ$\times T_1^A$ check is 0.08 off in level; QM's readout-correction systematics may explain it, which we have
 not shown.
 \item Continuous DD (QM's line of work) was not simulated.
-\item The Willow re-target's code (\texttt{ddopt.measurement} and runs \texttt{willow\_mid\_hw\_*} named in the pre-read) is not in
-either GitHub repository on 15 Dec 2026; its numbers are quoted from the pre-read, status PENDING until its author pushes it.
+\item The Willow re-target is exploratory (one training run, not pre-registered) and models a Willow-like device, not QM's
+fixed-frequency chips.
 \end{itemize}
-Hardware data, QM's code and our analysis are in \repopath{hardware/}; Scenario~C in \repopath{src/ddopt/scenario\_c.py},
+The Willow re-target is in \repopath{src/ddopt/measurement.py}, \repopath{scripts/run\_willow.py} and nine
+\repopath{results/willow\_*} runs. Hardware data, QM's code and our analysis are in \repopath{hardware/}; Scenario~C in \repopath{src/ddopt/scenario\_c.py},
 \repopath{configs/scenario\_c\_chip*.json} and \repopath{scripts/run\_scenario\_c.py}; the emulation in
 \repopath{src/ddopt/mid\_twin.py} and \repopath{scripts/run\_mid\_twin.py}; tables and figures from
 \repopath{scripts/make\_final\_artifacts.py}. Midterm runs: {\raggedright\footnotesize \GenRunIDs.\par}

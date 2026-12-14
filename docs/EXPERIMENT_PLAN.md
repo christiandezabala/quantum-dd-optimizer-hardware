@@ -88,3 +88,11 @@ filter function; criterion: |MC − FF| ≤ 1.96·SE_MC + quadrature error + dis
   at the non-decouplable floor (T1 ≈ 6.6e-3 plus white-noise floor ≈ 3.3e-3), so Scenario A has
   almost no headroom. Added EXPLORATORY ablation `scenario_a_colored` (no T1, no white floor).
   The pre-registered Scenario A result stands as the primary result.
+* 2026-12-13 (team, on mentor feedback from Quantum Machines): added the EXPLORATORY, NOT
+  pre-registered Willow measurement-window study (`configs/willow_measurement.json`,
+  `scripts/run_willow.py`, `docs/WILLOW_MEASUREMENT_WINDOW.md`): T1 = 68 us, 1/f calibrated to
+  T2,CPMG = 89 us, T = 0.7 us, 24 ns pulses, readout from t = 0, ZZ / ancilla-state / MIT and
+  readout-crosstalk dephasing sweeps. One training run (seed 101, optimizer seed 1), 800
+  evaluations, held-out seeds 9001-9003. Seeds were reused from the earlier plan; the new
+  sweeps were all evaluated before any interpretation, and every optimized cell is reported.
+  The pre-registered Scenario A/B results are unchanged.

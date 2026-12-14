@@ -7,7 +7,7 @@ These are **QM's** hardware runs (Gilad Sivan), shared with the team on 14 Dec 2
 |---|---|
 | `data/QM_mid_report.pdf` | QM's report: methods, device table, results, caveats |
 | `data/<chip>_<set>_fit.csv`, `.nc` | QM's fitted results per (amp, tau, arm, A prep); sets: minimal, grid, detuned, plus, self_nbar |
-| `data/figures/` | QM's figures (PDF) |
+| `data/figures/` | QM's figures (PDF); the three used in the report are stored once, as `figures/qm_fig_{sequence,chip2_grid,readout_pulses}.pdf` |
 | `raw/<chip>_plus_raw.nc` | Single shots (D's state, A's I/Q) of the A-in-\|+> runs, used by `analysis/plus_postselect.py`. The other raw files QM shared (grid, minimal, detuned, self_nbar; 4--76 MB each) are not committed because of size |
 | `qm_code/` | QM's QUA node (`06w_measurement_induced_dephasing.py`), its utilities and analysis (`measurement_induced_dephasing.py`, imported by QM as `calibration_utils.measurement_induced_dephasing`), `combine_runs.py`, QM's README |
 | `qm_code/proposed/` | **Proposed** minimal change for the next run: whole-window arms `XY4w`, `XY8w`, `CPMG8w` and explicit-centre `custom_arms`; every change is marked `PROPOSED`; `whole_window_arms.diff` is the patch. Tested offline only |
