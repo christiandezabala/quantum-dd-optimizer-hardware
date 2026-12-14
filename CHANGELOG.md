@@ -10,7 +10,7 @@ the pinned runs in `report/runs.json`, not by the package version.
 - QM's hardware data, report and code (`hardware/`), our analysis (`hardware/analysis/`), Scenario C
   (`ddopt.scenario_c`, `scripts/run_scenario_c.py`), emulation of QM's node (`ddopt.mid_twin`,
   `scripts/run_mid_twin.py`), proposed node change (`hardware/qm_code/proposed/`).
-- `report/merged.tex` is now the final report (IEEE conference); midterm kept as tag `midterm-2026-10-27`.
+- `report/merged.tex` is now the final report (IEEE conference); midterm kept as commit `3f61eaf`.
 ### Added (Willow re-target, 13 Dec 2026)
 - Willow measurement-window study (exploratory): `ddopt.measurement` (residual ZZ, ancilla
   initial state and measurement-induced transitions, readout-crosstalk ac-Stark shift and photon

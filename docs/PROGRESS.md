@@ -123,7 +123,7 @@ Addresses `docs/archive/RELEASE_REVIEW.md` S1-S15 / N1-N9 and `docs/archive/EVID
 - `hardware/qm_code/proposed/`: the minimal node change (whole-window arms, custom arms), marked PROPOSED; offline test shows
   the as-run arms' waveforms are identical to QM's. Not compiled against QM's framework.
 - Report: `report/merged.tex` is now the final report (IEEE conference, one file, paper <= 6 pages + supplement), dated
-  15 Dec 2026. The midterm version is git tag `midterm-2026-10-27`. New tables/figures from `scripts/make_final_artifacts.py`
+  15 Dec 2026. The midterm version is git commit `3f61eaf`. New tables/figures from `scripts/make_final_artifacts.py`
   (pinned runs: `report/runs_final.json`). The earlier standalone draft (`report/final/`) was removed.
 - Cleanup: QM files renamed without upload prefixes; QM's figures and fit `.nc` files added under `hardware/data/`;
   superseded Scenario C runs removed (identical later runs kept); midterm review documents moved to `docs/archive/`;
