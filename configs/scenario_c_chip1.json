@@ -1,0 +1,37 @@
+{
+ "scenario": "scenario_c_chip1",
+ "source": "QM report Table 2/Fig. 2 (hardware/data/QM_mid_report.pdf); g0/g1 from hardware/results/readout_phase_model.json",
+ "notes": "tau = A's standard 1 us square readout; t_dep 400 ns. zeta: QM give the magnitude only; sign set by hardware/analysis validation against the A|+> post-selected phases.  r_pulse = 1 - RB(D) = 4e-4 (conservative; RB is per Clifford). assign: QM 96-98%. T_phi from T2E and T1 of D. gamma_m = 0 nominal (measured Gamma_m at a_cal is consistent with zero, bound <~4e4 1/s; it is sequence independent in this model, so the bound only shifts every arm equally; see the sensitivity run). zeta is stored in the fringe-phase sign convention of g0/g1; its sign relative to them (+) was chosen on the A|+> runs (hardware/results/validate_scenario_c.json), one binary choice per chip.",
+ "model": {
+  "tau": 1e-06,
+  "t_dep": 4e-07,
+  "kappa": 15707963.267948966,
+  "delta_g": 7539822.368615503,
+  "delta_e": -19477874.452256717,
+  "g0": -54135.92460665931,
+  "g1": -226131.8392053933,
+  "zeta": 1099557.4287564275,
+  "T1_A": 7.1e-05,
+  "T1_D": 0.000122,
+  "T2s_D": 1.7e-05,
+  "T_phi": 0.000278,
+  "gamma_m": 0.0,
+  "width": 4e-08,
+  "r_pulse": 0.0004,
+  "assign": 0.97
+ },
+ "perturbations": {
+  "kappa": [
+   15707963.267948966,
+   17592918.86010284
+  ],
+  "g_rel_sd": 0.2,
+  "zeta_rel_sd": 0.05,
+  "T1_A_rel_sd": 0.2,
+  "detuning_sd": 628318.5307179586,
+  "tone_offset": [
+   -1e-07,
+   1e-07
+  ]
+ }
+}

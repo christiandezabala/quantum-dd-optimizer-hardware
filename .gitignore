@@ -31,3 +31,12 @@ report/*.synctex.gz
 report/*.pdf
 report/overleaf-project.zip
 report/figures/
+report/final/*.aux
+report/final/*.log
+report/final/*.out
+report/final/*.toc
+report/final/*.fls
+report/final/*.fdb_latexmk
+report/final/*.bbl
+report/final/*.blg
+logs/

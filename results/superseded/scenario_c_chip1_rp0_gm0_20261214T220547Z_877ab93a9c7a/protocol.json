@@ -1,0 +1,70 @@
+{
+ "model": {
+  "name": "chip1",
+  "tau": 1e-06,
+  "t_dep": 4e-07,
+  "kappa": 15707963.267948966,
+  "delta_g": 7539822.368615503,
+  "delta_e": -19477874.452256717,
+  "g0": -54135.92460665931,
+  "g1": -226131.8392053933,
+  "zeta": 1099557.4287564275,
+  "T1_A": 7.1e-05,
+  "T1_D": 0.000122,
+  "T2s_D": 1.7e-05,
+  "T_phi": 0.000278,
+  "gamma_m": 0.0,
+  "width": 4e-08,
+  "r_pulse": 0.0,
+  "assign": 0.97,
+  "amp": 1.0,
+  "tone_offset": 0.0,
+  "dt": 4e-09,
+  "guard": 4e-09,
+  "p1": 0.5
+ },
+ "perturbations": {
+  "kappa": [
+   15707963.267948966,
+   17592918.86010284
+  ],
+  "g_rel_sd": 0.2,
+  "zeta_rel_sd": 0.05,
+  "T1_A_rel_sd": 0.2,
+  "detuning_sd": 628318.5307179586,
+  "tone_offset": [
+   -1e-07,
+   1e-07
+  ]
+ },
+ "train_seeds": [
+  1000,
+  1012
+ ],
+ "eval_seeds": [
+  5000,
+  5048
+ ],
+ "n_traj_train": 800,
+ "n_traj_eval": 2000,
+ "n_canonical": [
+  2,
+  4,
+  6,
+  8,
+  12,
+  16,
+  32
+ ],
+ "n_optimized": [
+  2,
+  4,
+  6,
+  8
+ ],
+ "cma_budget": 300,
+ "decision_rule": "ratio >= 1.05, paired-bootstrap 95% CI lower bound > 1, wins on >= 90% of held-out models",
+ "git": "3f61eaf10210e6f1ab1d03be089d6144bc27aa30",
+ "command": "scripts/run_scenario_c.py --chip chip1 --r-pulse 0 --budget 300",
+ "written_utc": "20261214T220547Z"
+}
