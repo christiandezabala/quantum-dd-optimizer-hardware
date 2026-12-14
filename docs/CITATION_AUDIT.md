@@ -235,6 +235,7 @@ preserved where the report cites a journal version rather than the arXiv title.
 | Rahman2024 | https://arxiv.org/abs/2405.08689 | three authors, gate-level tailored DD |
 | Tong2025 | https://arxiv.org/abs/2403.02294 | three authors, empirical DD on quantum processors; publisher https://journals.aps.org/prxquantum/abstract/10.1103/h7pq-s159 |
 | Tong2026 | https://arxiv.org/abs/2604.18734 | five authors, 2026 dynamic-circuit empirical study |
+| Gambetta2006 | https://arxiv.org/abs/cond-mat/0602322 | title, nine authors, PRA 74 042318 (2006), DOI 10.1103/PhysRevA.74.042318 (checked 2026-12-14) |
 | Hansen2016 | https://arxiv.org/abs/1604.00772 | author, CMA-ES tutorial and scope |
 
 **Audit precision:** Verified that each publicly cited work exists and describes the
@@ -275,3 +276,10 @@ journal reference (PRB 77, 174509) still has no corroborating record.
 **Before submission, a human with Crossref access should confirm:** the UNCONFIRMED rows above
 (especially Tong2025 volume/article number, the Biercuk2009 and Souza2011 given names, and the
 BiercukDohertyUys2011 J. Phys. B locator), e.g. `https://api.crossref.org/works/<DOI>`.
+
+## 2026-12-15 additions (final report)
+- `McClure2016`, `Bultink2016`, `Jerger2026`: metadata copied from QM's report (hardware/data/QM_mid_report.pdf, Sec. 7); first
+  authors only ("and others"); not re-checked against the publishers (UNCONFIRMED beyond QM's citation).
+- `Gambetta2006`: Phys. Rev. A 74, 042318 (2006), DOI 10.1103/PhysRevA.74.042318, arXiv:cond-mat/0602322; nine authors confirmed
+  against arXiv and ADS on 2026-12-14. Cited for the Gamma_m = 8 chi^2 n / kappa relation.
+- `QMReport2026`, `PreRead2026`, `Midterm2026`: internal, non-public documents.

@@ -1,5 +1,5 @@
 {
- "_comment": "Claim ledger source for scripts/make_evidence_map.py. Literature metadata is copied from docs/REFERENCES.md and is PENDING verification. Scripts that produce results must append model/dataset claims with artifact_path, command, commit_sha, run_id and seed; nothing may be marked VERIFIED without a named reviewer. GEN-* rows are machine-generated from checksum-verified runs; an AI red-team pass (docs/REVIEW_FINDINGS.md) reproduced a sample of them, but every row awaits HUMAN review, so none is marked VERIFIED.",
+ "_comment": "Claim ledger source for scripts/make_evidence_map.py. Literature metadata is copied from docs/REFERENCES.md and is PENDING verification. Scripts that produce results must append model/dataset claims with artifact_path, command, commit_sha, run_id and seed; nothing may be marked VERIFIED without a named reviewer. GEN-* rows are machine-generated from checksum-verified runs; an AI red-team pass (docs/archive/REVIEW_FINDINGS.md) reproduced a sample of them, but every row awaits HUMAN review, so none is marked VERIFIED.",
  "claims": [
   {
    "claim_id": "LIT-01",

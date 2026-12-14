@@ -1,0 +1,139 @@
+--- a/measurement_induced_dephasing.py
++++ b/measurement_induced_dephasing.py
+@@ -26,8 +26,14 @@
+     # final pulse; the readout correction of each (amp, tau, prep) uses these two (D's readout depends on A's state).
+     "cal0": [],
+     "cal1": [],
++    # PROPOSED (Columbia, 15 Dec 2026): whole-window arms. Same pulses as above, but the pi centres span the whole idle
++    # window [0, tau + t_dep] (tone plus ring-down), so D is not left unprotected while A's resonator empties.
++    "XY4w": ["X", "Y", "X", "Y"],
++    "XY8w": ["X", "Y", "X", "Y", "Y", "X", "Y", "X"],
++    "CPMG8w": ["Y"] * 8,
+ }
+ CAL_ARMS = ("cal0", "cal1")
++WINDOW_ARMS = ("XY4w", "XY8w", "CPMG8w")  # PROPOSED: arms whose pulses span tau + t_dep (and that skip the t_dep wait)
+ AXIS_ANGLE = {"X": 0.0, "Y": np.pi / 2, "-X": np.pi, "-Y": -np.pi / 2}
+ PREPS = ("0", "1", "plus")
+ 
+@@ -48,7 +54,11 @@
+     """A's square readout op whose amplitude is a_cal; its integration-weights angle is reused."""
+     ancilla_readout_detuning_mhz: float = 0.0
+     """Control (ii): shift A's readout tone by this much (config change, no in-loop update_frequency)."""
+-    arms: List[Literal["R", "E", "XY4", "CPMG8", "XY8", "XY16"]] = ["R", "E", "XY4", "CPMG8"]
++    arms: List[Literal["R", "E", "XY4", "CPMG8", "XY8", "XY16", "XY4w", "XY8w", "CPMG8w"]] = ["R", "E", "XY4", "CPMG8"]
++    custom_arms: Dict[str, Dict[str, List]] = {}
++    """PROPOSED: extra whole-window arms with explicit pi centres, e.g. an optimized schedule:
++    {"OPT8w": {"axes": ["X", "Y", ...], "centres_ns": {"4416": [c1, ..., c8]}}}; centres in ns from t = 0 (start of A's
++    tone) within [0, tau + t_dep], one list per tau (str key). Pulse starts must fall on the 1 ns grid."""
+     ancilla_preps: List[Literal["0", "1", "plus"]] = ["0", "1"]
+     num_phases: int = 12
+     """phi of the final X90 on D: num_phases values in [0, 2 pi)."""
+@@ -70,7 +80,8 @@
+ 
+ def all_arms(p: MidParameters) -> List[str]:
+     """The experiment arms plus cal0 / cal1 if readout_calibration_arms."""
+-    return list(p.arms) + ([a for a in CAL_ARMS if a not in p.arms] if p.readout_calibration_arms else [])
++    return (list(p.arms) + list(getattr(p, "custom_arms", None) or {})
++            + ([a for a in CAL_ARMS if a not in p.arms] if p.readout_calibration_arms else []))
+ 
+ 
+ def settings_grid(p: MidParameters, feasible=None) -> List[Tuple[float, int, str, str]]:
+@@ -84,25 +95,40 @@
+     return np.arange(n) if seed is None else np.random.default_rng(seed).permutation(n)
+ 
+ 
+-def pi_centres(arm: str, tau_ns: int) -> List[float]:
+-    """pi centres tau (k - 1/2) / n, k = 1..n."""
++def pi_centres(arm: str, tau_ns: int, t_dep_ns: int = 0, custom: Optional[Dict] = None) -> List[float]:
++    """pi centres span (k - 1/2) / n, k = 1..n, with span = tau (as run) or tau + t_dep (whole-window arms).
++    PROPOSED: custom arms take their explicit centres."""
++    if custom and arm in custom:
++        return [float(c) for c in custom[arm]["centres_ns"][str(tau_ns)]]
+     n = len(ARMS[arm])
+-    return [tau_ns * (k - 0.5) / n for k in range(1, n + 1)]
++    span = tau_ns + (t_dep_ns if arm in WINDOW_ARMS else 0)
++    return [span * (k - 0.5) / n for k in range(1, n + 1)]
+ 
+ 
+-def arm_window(arm: str, tau_ns: int, pi_wave: np.ndarray) -> Optional[np.ndarray]:
++def arm_axes(arm: str, custom: Optional[Dict] = None) -> List[str]:
++    return list(custom[arm]["axes"]) if custom and arm in custom else ARMS[arm]
++
++
++def spans_window(arm: str, custom: Optional[Dict] = None) -> bool:
++    """PROPOSED: True if the arm's waveform covers [0, tau + t_dep] (no separate t_dep wait)."""
++    return arm in WINDOW_ARMS or bool(custom and arm in custom)
++
++
++def arm_window(arm: str, tau_ns: int, pi_wave: np.ndarray, t_dep_ns: int = 0,
++               custom: Optional[Dict] = None) -> Optional[np.ndarray]:
+     """D's whole window [0, tau] as one complex waveform (1 ns samples): the calibrated x180 waveform rotated to each
+     pulse's axis, centred at tau (k - 1/2) / n, zeros between. None if the pulses do not fit (overlap or outside the
+     window, or a centre off the 1 ns grid). Arm R has no waveform (a plain wait)."""
+-    axes = ARMS[arm]
++    axes = arm_axes(arm, custom)
+     if not axes:
+         return None
+     tp = len(pi_wave)
+-    w = np.zeros(tau_ns, complex)
++    span = tau_ns + (t_dep_ns if spans_window(arm, custom) else 0)  # PROPOSED: whole-window arms
++    w = np.zeros(span, complex)
+     prev_end = 0
+-    for c, ax in zip(pi_centres(arm, tau_ns), axes):
++    for c, ax in zip(pi_centres(arm, tau_ns, t_dep_ns, custom), axes):
+         s0 = c - tp / 2
+-        if abs(s0 - round(s0)) > 1e-9 or s0 < prev_end - 1e-9 or s0 + tp > tau_ns + 1e-9:
++        if abs(s0 - round(s0)) > 1e-9 or s0 < prev_end - 1e-9 or s0 + tp > span + 1e-9:
+             return None
+         s0 = int(round(s0))
+         w[s0:s0 + tp] += pi_wave * np.exp(1j * AXIS_ANGLE[ax])
+@@ -138,12 +164,16 @@
+         info["added"].append((q.xy.operations, "mid_y90"))
+     pi_wave = np.asarray(D.xy.operations["x180"].calculate_waveform(), complex)
+     feasible = set()
++    custom = getattr(p, "custom_arms", None) or {}
+     for arm in all_arms(p):
+         for tau in p.taus_ns:
+-            if not ARMS[arm]:
++            if not arm_axes(arm, custom):
+                 feasible.add((arm, tau))
+                 continue
+-            w = arm_window(arm, tau, pi_wave)
++            if arm in custom and str(tau) not in custom[arm]["centres_ns"]:
++                info["infeasible"].append((arm, tau))
++                continue
++            w = arm_window(arm, tau, pi_wave, p.t_dep_ns, custom)
+             if w is None:
+                 info["infeasible"].append((arm, tau))
+                 continue
+--- a/06w_measurement_induced_dephasing.py
++++ b/06w_measurement_induced_dephasing.py
+@@ -14,6 +14,7 @@
+ from quam_builder.architecture.superconducting.qpu import FluxTunableQuam as Quam
+ from calibration_utils.measurement_induced_dephasing import (
+     ARMS, CAL_ARMS, Parameters, add_mid_operations, all_arms, remove_mid_operations, analyse, pi_centres, play_order, settings_grid,
++    spans_window,  # PROPOSED
+ )
+ from qualibration_libs.runtime import simulate_and_plot
+ 
+@@ -88,7 +89,9 @@
+         print("06w: skipped (pulses do not fit):", info["infeasible"])
+     node.namespace["infeasible"] = [list(x) for x in info["infeasible"]]
+     order = play_order(len(settings), p.settings_seed)
+-    node.namespace["pi_centres_ns"] = {f"{arm}_{tau}": pi_centres(arm, tau) for arm, tau in info["feasible"]}
++    custom = p.custom_arms or {}
++    node.namespace["pi_centres_ns"] = {f"{arm}_{tau}": pi_centres(arm, tau, p.t_dep_ns, custom)
++                                       for arm, tau in info["feasible"]}
+     phases = np.arange(p.num_phases) / p.num_phases  # turns
+     node.namespace["sweep_axes"] = {"phase": 2 * np.pi * phases, "position": np.arange(len(settings))}
+     node.namespace["settings"], node.namespace["order"] = settings, order
+@@ -164,7 +167,8 @@
+                                 D.xy.play(info["win"][(arm, tau)])
+                             else:
+                                 D.xy.wait(tau // 4)
+-                            D.xy.wait(p.t_dep_ns // 4)
++                            if not spans_window(arm, custom):  # PROPOSED: whole-window arms already cover t_dep
++                                D.xy.wait(p.t_dep_ns // 4)
+                             if arm in CAL_ARMS:
+                                 D.xy.wait(l_x90_d // 4)
+                             else:

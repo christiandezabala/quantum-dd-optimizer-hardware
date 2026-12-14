@@ -1,10 +1,19 @@
 # Hardware data (Quantum Machines, 14 Dec 2026) and our analysis
 
-- `data/`: QM's fit tables (CSV) and report (`QM_mid_report.pdf`), copied verbatim from what Gilad Sivan shared.
-- `raw/`: single-shot data for the A-in-|+> runs (`chip{1,2}_plus_raw.nc`). The full raw grids (e.g. `chip2_grid_raw.nc`, 76 MB) are not committed.
-- `qm_code/`: QM's QUA node and analysis code, verbatim.
-- `analysis/`: our scripts (run from this folder, `pip install xarray netCDF4 cma`):
-  `readout_phase_model.py` -> `zz_relaxation_check.py` -> `plus_postselect.py` -> `validate_scenario_c.py` -> `make_figures.py`.
-- `results/`: JSON outputs of those scripts.
+These are **QM's** hardware runs (Gilad Sivan), shared with the team on 14 Dec 2026 and copied here verbatim
+(file names cleaned of upload prefixes). No schedule from this repository has run on hardware.
 
-These are QM's hardware runs. No optimized or whole-window DD schedule from this repo has run on hardware.
+| Path | Content |
+|---|---|
+| `data/QM_mid_report.pdf` | QM's report: methods, device table, results, caveats |
+| `data/<chip>_<set>_fit.csv`, `.nc` | QM's fitted results per (amp, tau, arm, A prep); sets: minimal, grid, detuned, plus, self_nbar |
+| `data/figures/` | QM's figures (PDF) |
+| `raw/<chip>_plus_raw.nc` | Single shots (D's state, A's I/Q) of the A-in-\|+> runs, used by `analysis/plus_postselect.py`. The other raw files QM shared (grid, minimal, detuned, self_nbar; 4--76 MB each) are not committed because of size |
+| `qm_code/` | QM's QUA node (`06w_measurement_induced_dephasing.py`), its utilities and analysis (`measurement_induced_dephasing.py`, imported by QM as `calibration_utils.measurement_induced_dephasing`), `combine_runs.py`, QM's README |
+| `qm_code/proposed/` | **Proposed** minimal change for the next run: whole-window arms `XY4w`, `XY8w`, `CPMG8w` and explicit-centre `custom_arms`; every change is marked `PROPOSED`; `whole_window_arms.diff` is the patch. Tested offline only |
+| `analysis/` | Our analysis (run from this folder; needs `xarray netCDF4 cma`) |
+| `results/` | JSON outputs of `analysis/` |
+
+Analysis order: `readout_phase_model.py` (Stark model fitted on Ramsey, tested on held-out arms) →
+`zz_relaxation_check.py` → `plus_postselect.py` (feedforward from single shots) → `validate_scenario_c.py`.
+Figures and tables for the report: `python scripts/make_final_artifacts.py` from the repository root.

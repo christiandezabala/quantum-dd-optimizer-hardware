@@ -1,0 +1,159 @@
+{
+ "node": "QM 06w_measurement_induced_dephasing (hardware/qm_code), emulated by ddopt.mid_twin",
+ "analysis": "QM analyse() from hardware/qm_code/measurement_induced_dephasing.py, unmodified",
+ "shots": {
+  "chip1": 800,
+  "chip2": 2000
+ },
+ "num_phases": 8,
+ "validation": {
+  "grid_taus": {
+   "chip1": [
+    192,
+    320,
+    512,
+    704,
+    1024
+   ],
+   "chip2": [
+    192,
+    320,
+    512,
+    704,
+    1024,
+    1536,
+    2048,
+    3072,
+    4416
+   ]
+  },
+  "plus_taus": {
+   "chip1": [
+    512,
+    1024
+   ],
+   "chip2": [
+    704,
+    2048,
+    4416
+   ]
+  },
+  "seeds": [
+   0,
+   1
+  ]
+ },
+ "prediction": {
+  "taus": {
+   "chip1": [
+    512,
+    1024
+   ],
+   "chip2": [
+    2048,
+    4416
+   ]
+  },
+  "arms": {
+   "chip1": [
+    "R",
+    "XY4",
+    "CPMG8",
+    "CPMG2w",
+    "XY4w",
+    "XY8w",
+    "OPT2w_chip1"
+   ],
+   "chip2": [
+    "R",
+    "XY4",
+    "CPMG8",
+    "XY4w",
+    "XY8w",
+    "CPMG8w",
+    "OPT8w_chip2"
+   ]
+  },
+  "preps": [
+   "0",
+   "1",
+   "plus"
+  ],
+  "amps": [
+   0.0,
+   1.0
+  ],
+  "seeds": [
+   100,
+   101,
+   102,
+   103
+  ]
+ },
+ "optimized": {
+  "chip2": {
+   "name": "OPT8w_chip2",
+   "source_run": "scenario_c_chip2_rp0.0023_gm0_20261214T221124Z_1d1aa6c34eea",
+   "arm": "optimized-8 | static VZ",
+   "centres_ns_at_standard_tau": [
+    652.0,
+    1784.0,
+    2892.0,
+    3956.0,
+    5240.0,
+    6848.0,
+    8012.0,
+    9228.0
+   ]
+  },
+  "chip1": {
+   "name": "OPT2w_chip1",
+   "source_run": "scenario_c_chip1_rp0.0004_gm0_20261214T221526Z_ba86e2c886da",
+   "arm": "optimized-2 | static VZ",
+   "centres_ns_at_standard_tau": [
+    384.0,
+    1100.0
+   ]
+  }
+ },
+ "models": {
+  "chip1": {
+   "tau": 1e-06,
+   "t_dep": 4e-07,
+   "kappa": 15707963.267948966,
+   "delta_g": 7539822.368615503,
+   "delta_e": -19477874.452256717,
+   "g0": -54135.92460665931,
+   "g1": -226131.8392053933,
+   "zeta": 1099557.4287564275,
+   "T1_A": 7.1e-05,
+   "T1_D": 0.000122,
+   "T2s_D": 1.7e-05,
+   "T_phi": 0.000278,
+   "gamma_m": 0.0,
+   "width": 4e-08,
+   "r_pulse": 0.0004,
+   "assign": 0.97
+  },
+  "chip2": {
+   "tau": 4.4e-06,
+   "t_dep": 5.6e-06,
+   "kappa": 1005309.6491487338,
+   "delta_g": 0.0,
+   "delta_e": -8419468.311620645,
+   "g0": -1093525.5708615351,
+   "g1": -4128.0527468169885,
+   "zeta": 1323867.144222739,
+   "T1_A": 3e-05,
+   "T1_D": 5.5e-05,
+   "T2s_D": 8e-05,
+   "T_phi": 0.000338,
+   "gamma_m": 0.0,
+   "width": 3.2e-08,
+   "r_pulse": 0.0023,
+   "assign": 0.86
+  }
+ },
+ "command": "scripts/run_mid_twin.py --seeds 4",
+ "written_utc": "20261214T224257Z"
+}

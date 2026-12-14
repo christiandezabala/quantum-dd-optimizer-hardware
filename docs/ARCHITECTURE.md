@@ -24,6 +24,6 @@ QUA SDK (`qm-qua`) is **not** a dependency; the adapter in `qua/` is optional an
 | D optimization/stats | `src/ddopt/{optimizer,evaluation}.py`, `tests/test_{optimizer,evaluation}.py` |
 | E hardware | `qua/`, `tests/test_qua_syntax.py`, `docs/HARDWARE_PROTOCOL.md` |
 | F repro/report | `src/ddopt/provenance.py`, `scripts/`, `configs/`, `report/`, `docs/REPORT_REQUIREMENTS.md`, `.github/workflows/`, `tests/test_reproducibility.py` |
-| G red team | `docs/REVIEW_FINDINGS.md` |
+| G red team | `docs/archive/REVIEW_FINDINGS.md` |
 
 Agents run in separate git worktrees; the lead merges and re-runs the full test suite.

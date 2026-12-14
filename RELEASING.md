@@ -9,7 +9,7 @@ scientific content of a release is defined by the runs pinned in `report/runs.js
 2. **Evidence.** `python -m ddopt.provenance verify results/*/` passes for every pinned run;
    `python scripts/make_report_artifacts.py && python scripts/make_evidence_map.py --check` is clean;
    `bash scripts/build_report.sh` builds with no undefined references.
-3. **Review.** Open findings in `docs/REVIEW_FINDINGS.md` are resolved or disclosed; a human has
+3. **Review.** Open findings in `docs/archive/REVIEW_FINDINGS.md` are resolved or disclosed; a human has
    reviewed the evidence ledger; citation status is stated (`docs/CITATION_AUDIT.md`).
 4. **Version bump.** Update `version` in `pyproject.toml` and `src/ddopt/__init__.py`, and
    `version`/`date-released` in `CITATION.cff`.

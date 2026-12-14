@@ -14,7 +14,7 @@ sys.path.insert(0, str(HERE))
 from common import ARMS, DEVICES, load_fit, series  # noqa: E402
 from readout_phase_model import predicted_dtheta  # noqa: E402
 
-FIG = ROOT / "report" / "final" / "figs"
+FIG = ROOT / "figures"
 FIG.mkdir(parents=True, exist_ok=True)
 COL = {"R": "#257de0", "E": "#f47230", "XY4": "#00b894", "CPMG8": "#f2a600"}
 LAB = {"R": "Ramsey (fit)", "E": "Echo", "XY4": "XY4", "CPMG8": "CPMG-8"}
@@ -74,9 +74,14 @@ def fig_feedforward():
     plt.close(fig)
 
 
+PIN = {"chip1": "c1", "chip2": "c2"}
+
+
 def latest(prefix):
-    runs = sorted((ROOT / "results").glob(prefix + "*"))
-    return json.loads((runs[-1] / "results.json").read_text()), runs[-1].name
+    """The pinned run (report/runs_final.json) matching the prefix."""
+    pins = json.loads((ROOT / "report/runs_final.json").read_text())
+    name = next(v for v in pins.values() if v.startswith(prefix))
+    return json.loads((ROOT / "results" / name / "results.json").read_text()), name
 
 
 def fig_scenario_c():

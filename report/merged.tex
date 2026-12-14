@@ -1,10 +1,11 @@
 % CANONICAL MANUSCRIPT: edit this file (GitHub or Overleaf). See docs/LATEX_OVERLEAF_AGENT_GUIDE.md.
 %
-% This single file is the source of truth for the IEEE midterm paper AND its supplement.
+% This single file is the source of truth for the IEEE final report (15 Dec 2026) AND its supplement.
+% It supersedes the midterm paper (git tag midterm-2026-10-27).
 % * Edit prose freely, in GitHub or in Overleaf (main document: report/merged.tex).
 % * Never edit text between "% >>> BEGIN GENERATED" and "% <<< END GENERATED" markers. Those blocks are
 %   verbatim copies of report/generated/*.tex, produced from checksum-verified runs by
-%   scripts/make_report_artifacts.py. Update them with: python scripts/manuscript.py sync-generated --write
+%   scripts/make_report_artifacts.py (Scenarios A/B) and scripts/make_final_artifacts.py (hardware, Scenario C). Update them with: python scripts/manuscript.py sync-generated --write
 % * CI compiles this file and never writes it back. Check locally: python scripts/manuscript.py check
 % * Main paper = pages before \ddoptsupplement (hard limit 6 pages including references).
 \documentclass[conference]{IEEEtran}
@@ -294,13 +295,51 @@
 \newcommand{\SpecTruthTtwoStar}{9.14}
 \newcommand{\TestsPassed}{249}
 % <<< END GENERATED report/generated/numbers.tex
-\IEEEspecialpapernotice{Midterm Report, October 27, 2026}
+% >>> BEGIN GENERATED report/generated/final_numbers.tex (do not edit; python scripts/manuscript.py sync-generated --write)
+\newcommand{\PMCtwoCPMGEight}{0.10}
+\newcommand{\PMCtwoE}{0.14}
+\newcommand{\PMCtwoXYFour}{0.10}
+\newcommand{\PMCtwoZeroCPMGEight}{0.31}
+\newcommand{\PMCtwoZeroE}{0.47}
+\newcommand{\PMCtwoZeroXYFour}{0.28}
+\newcommand{\PMgOneCone}{-36.0\pm1.8}
+\newcommand{\PMgOneCtwo}{-0.7\pm1.2}
+\newcommand{\PMgZeroCone}{-8.6\pm2.1}
+\newcommand{\PMgZeroCtwo}{-174\pm4}
+\newcommand{\ScCOneAsRun}{14.9}
+\newcommand{\ScCOneAsRunFF}{8.13}
+\newcommand{\ScCOneBestUni}{6.40}
+\newcommand{\ScCOneBestUniN}{2}
+\newcommand{\ScCOneCI}{[1.008, 1.013]}
+\newcommand{\ScCOneFloor}{5.47}
+\newcommand{\ScCOneGain}{2.3}
+\newcommand{\ScCOneRatio}{1.010}
+\newcommand{\ScCOneWins}{90}
+\newcommand{\ScCTwoAsRun}{219.9}
+\newcommand{\ScCTwoAsRunFF}{146.7}
+\newcommand{\ScCTwoBestUni}{93.6}
+\newcommand{\ScCTwoBestUniN}{6}
+\newcommand{\ScCTwoCI}{[1.018, 1.076]}
+\newcommand{\ScCTwoFloor}{65.5}
+\newcommand{\ScCTwoGain}{2.3}
+\newcommand{\ScCTwoRatio}{1.045}
+\newcommand{\ScCTwoWins}{79}
+\newcommand{\TwinGridOneTheta}{0.05}
+\newcommand{\TwinGridOneZero}{0.07}
+\newcommand{\TwinGridTwoTheta}{0.12}
+\newcommand{\TwinGridTwoZero}{0.58}
+\newcommand{\ValConeC}{0.05}
+\newcommand{\ValConeT}{0.09}
+\newcommand{\ValCtwoC}{0.13}
+\newcommand{\ValCtwoT}{0.29}
+% <<< END GENERATED report/generated/final_numbers.tex
+\IEEEspecialpapernotice{Final Report, December 15, 2026}
 % 2+2 author layout (IEEEtran puts all \and-separated blocks on one row otherwise).
 \makeatletter
 \newcommand{\linebreakand}{\end{@IEEEauthorhalign}\hfill\mbox{}\par\mbox{}\hfill\begin{@IEEEauthorhalign}}
 \makeatother
-\title{Model-Based Dynamical Decoupling for Idle Superconducting Qubits\\
-\large A Reproducible Synthetic Benchmark with Hardware Timing Constraints}
+\title{Measurement-Aware Dynamical Decoupling for a Spectator Qubit During Mid-Circuit Readout\\
+\large Simulation, Hardware Data from Quantum Machines, and a Protocol-Exact Emulation}
 \author{
 \IEEEauthorblockN{Christian De Zabala F.}
 \IEEEauthorblockA{Department of Computer Science\\Department of Economics\\Columbia University\\cd3441@columbia.edu}
@@ -317,228 +356,580 @@
 \begin{document}
 \maketitle
 \begin{abstract}
-An idle superconducting qubit that waits during a neighbour's mid-circuit measurement loses
-coherence to stochastic dephasing and to deterministic frequency shifts. We ask whether optimizing
-dynamical-decoupling (DD) pulse timings and phases against a noise model with the covariance matrix
-adaptation evolution strategy (CMA-ES) outperforms strong canonical sequences. We pre-registered a
-synthetic transmon-like model, seeds, baselines and a training-only baseline-selection rule, and scored
-every arm on independent held-out noise. A finite-pulse Monte Carlo simulator agrees with
-filter-function theory in five predetermined configurations (largest $|z|=\GthreeMaxZ$), and synthetic
-spectroscopy yields a predictive but not uniquely identified noise model (held-out RMSE
-$\SpecGaussFullRmseRatio\times$ the shot-noise floor). In the pre-registered Scenario~A, the selected
-XY4/XY8 baselines lie within $\BenchASixteenHeadroomPct$--$\BenchAFourHeadroomPct\%$ of the
-relaxation-plus-white-noise floor, which bounds any possible gain; no CMA-ES mode improved on them by
-more than about 1\%. With a deterministic Stark-like shift and virtual-$Z$ correction, CMA-ES gained a
-few percent only at $n=4$, and the timing+phase gain did not survive $\pm100$\,ns readout-timing
-shifts. Exploratory colored-noise ablations with more headroom also showed no substantial held-out
-gain. All results are synthetic; no quantum hardware was used.
+We asked whether optimizing the timing and phases of a dynamical-decoupling (DD) sequence beats standard sequences for
+a superconducting qubit D that idles while a neighbouring ancilla A is measured mid-circuit. In simulation with generic
+dephasing and with a fixed readout-like shift, optimized sequences never beat the best standard sequence by more than
+about 1\% once a virtual-$Z$ (VZ) frame correction is allowed. Quantum Machines (QM) then ran our measurement-induced
+dephasing protocol on two fixed-frequency transmon pairs. The measurement-induced dephasing rate is unresolved at the
+calibrated readout amplitude ($\Gamma_m\lesssim4\times10^4\,$s$^{-1}$), but the readout leaves a large coherent,
+A-state-dependent phase on D: an ac-Stark shift that rings up and down with A's resonator, plus static ZZ. A
+linear-resonator model fitted to the Ramsey arm predicts the held-out echo, XY4 and CPMG-8 phases and the A-in-$|{+}\rangle$
+runs it never saw. On this model we simulate D through a full mid-circuit measurement (Scenario~C) and emulate QM's
+experiment shot by shot, analysed with QM's own code. The largest removable error is the ring-down wait after the tone,
+during which the protocol applies no pulses. Spreading standard DD over the whole window reduces D's infidelity by
+$\ScCOneGain\times$ (chip~1) and $\ScCTwoGain\times$ (chip~2) in simulation, more than conditioning a VZ on A's outcome.
+Optimized pulse timing adds at most a few percent and fails our pre-registered test on both chips. We conclude that
+these devices leave room for a better protocol but not for optimized DD, and we give QM a one-arm change to their node
+that tests both claims.
 \end{abstract}
-\begin{IEEEkeywords}
-dynamical decoupling, superconducting qubits, noise spectroscopy,
-CMA-ES, synthetic simulation, quantum control
-\end{IEEEkeywords}
 
 \section{Introduction}
 \label{sec:intro}
-An idle spectator qubit must preserve coherence while other qubits are measured and classical
-feedback is processed. It accumulates phase errors from stochastic dephasing and, in dynamic
-circuits, from deterministic frequency shifts during neighbouring readout. Dynamical decoupling
-suppresses suitable low-frequency dephasing, but finite pulse errors, energy relaxation ($T_1$) and
-broadband fluctuations limit the achievable improvement. We investigate whether model-based
-optimization of DD sequences reduces idle-window infidelity relative to strong canonical sequences
-under a fixed pulse budget and identical constraints, and we report how much improvement the model
-permits in the first place.
+In a dynamic circuit (error-correction rounds, teleportation, adaptive algorithms) some qubits are read out while
+others wait. The waiting qubit D picks up errors during its neighbour A's readout: low-frequency noise dephases it, its
+frequency moves as A's readout resonator fills with photons, static ZZ makes its frequency depend on A's state, and it
+relaxes ($T_1$). DD places $\pi$ pulses on D so slow phase errors cancel; standard sequences (CPMG, XY4, XY8, UDD) space
+them by fixed rules. Our question was narrow:
+\emph{given a model of the noise a real device produces during a neighbour's readout, can an optimizer find pulse
+timings and phases that beat the best standard sequence on held-out conditions, and by how much?}
 
-\paragraph{Research questions}
-\begin{description}
-  \item[RQ1] Does Monte Carlo coherence agree with analytic filter-function predictions under matched
-    power-spectral-density (PSD) conventions?
-  \item[RQ2] How accurately do noise models fitted to synthetic Ramsey, Hahn and
-    Carr--Purcell--Meiboom--Gill (CPMG) data predict held-out decays?
-  \item[RQ3] Does joint optimization of pulse timings and phases beat strong DD baselines on held-out
-    noise in Scenario~A (stochastic dephasing)?
-  \item[RQ4] Does any gain over calibrated virtual-$Z$ correction plus standard DD survive uncertainty in
-    a readout-induced detuning (Scenario~B)?
-  \item[RQ5] How robust are the results to pulse imperfections and model mismatch?
-\end{description}
+We answered it in four stages, all reported here so that no earlier document \cite{Midterm2026,PreRead2026} is
+needed: (i) a validated finite-pulse simulator and pre-registered benchmarks (Scenarios A and B, Sec.~\ref{sec:generic});
+(ii) a device re-target that told QM which measurement-induced dephasing rate would make optimization worth testing
+(Sec.~\ref{sec:generic}); (iii) QM's hardware runs \cite{QMReport2026} (Sec.~\ref{sec:hw}); and (iv) our analysis of
+those data, a hardware-informed simulation (Scenario~C) and a shot-level emulation of QM's experiment
+(Secs.~\ref{sec:analysis}--\ref{sec:twin}).
 
-\paragraph{Scope} This is a synthetic computational study; validation on superconducting hardware is
-a separate, planned experiment. Scenarios, seeds, baselines, the baseline-selection rule and the
-metric (average gate infidelity against the frame-corrected target, Sec.~\ref{sec:model}) were
-pre-registered in the repository before any optimization run, and deviations are logged. A zero gain
-or a regression counts as a valid outcome.
+\paragraph{Contributions} (1) A resonator model of the readout-induced phase on D, fitted on one arm and validated on
+held-out arms and runs. (2) An error budget for D during A's readout and the cheapest fix for each term. (3) Scenario~C:
+a pre-registered comparison of standard, feedforward-corrected and CMA-ES-optimized schedules on held-out perturbed device
+models. (4) An emulation of QM's node 06w, analysed with QM's unmodified code, with predictions for a minimal change to
+the node (whole-window DD arms). (5) A corrected protocol, measurement-aware DD (Sec.~\ref{sec:algo}).
 
 \section{Related work}
 \label{sec:related}
-Dynamical decoupling of open quantum systems was introduced by \citet{Viola1999}.
-\citet{Uhrig2007} proposed optimized $\pi$-pulse sequences, and \citet{Cywinski2008} analysed how to
-enhance dephasing times in superconducting qubits. \citet{Biercuk2009} studied optimized DD in a
-model quantum memory. DD design has been cast as a filter-design problem
-\citep{BiercukDohertyUys2011}, and higher-order filtering has been developed for nontrivial gates
-\citep{GreenUysBiercuk2012}; these deterministic, filter-function objectives differ from the
-finite-trajectory Monte Carlo objective used here. DD has also served as a noise spectrometer, with a
-superconducting flux qubit \citep{Bylander2011} and for colored noise in general \citep{Alvarez2011}.
-Robust DD sequences were studied by \citet{Souza2011}, and \citet{Ezzell2023} surveyed DD performance
-on superconducting qubits.
+DD was introduced for open quantum systems by \citet{Viola1999}; \citet{Uhrig2007} derived optimized $\pi$-pulse timings,
+\citet{Cywinski2008} analysed DD for superconducting qubits, and \citet{Biercuk2009} studied optimized DD in a quantum
+memory. Casting DD as filter design \citep{BiercukDohertyUys2011,GreenUysBiercuk2012} underlies our filter-function
+checks, and DD has served as a noise spectrometer \citep{Bylander2011,Alvarez2011}. Robust sequences were studied by
+\citet{Souza2011} and surveyed on superconducting hardware by \citet{Ezzell2023}. Learning-based approaches tailor DD
+empirically on hardware \citep{Rahman2024,Tong2025} and in dynamic circuits \citep{Tong2026}; we instead optimize against a
+noise model built from measured data, which avoids hardware calls during the search but depends on the model's
+fidelity. Measurement-induced dephasing and the readout ac-Stark shift follow \citet{Gambetta2006}; resonator depletion
+pulses \citep{McClure2016,Bultink2016,Jerger2026} are a complementary way to shorten the ring-down we study.
 
-Learning-based approaches tailor DD to hardware empirically: \citet{Rahman2024} optimize the rotational
-gates of DD sequences for superconducting hardware, \citet{Tong2025} learn DD empirically on quantum
-processors, and \citet{Tong2026} study learned error suppression in dynamic circuits. Our approach
-instead optimizes against a fitted or assumed noise model. This avoids hardware calls during the search
-but depends on model fidelity. Our contribution is limited to a pre-registered, held-out synthetic
-benchmark of model-based DD optimization with explicit noise floors; it does not test transfer to
-hardware.
-
-\section{Physical model and conventions}
+\section{Model, metric and conventions}
 \label{sec:model}
-We use $\hbar=1$, time in s, angular frequency and detuning in rad/s, and angles in rad. In the
-rotating frame of the drive,
-\begin{multline}
-  H(t) = \tfrac{1}{2}\bigl[\delta(t) + d(t) + \delta_{\mathrm{off}}\bigr]\sigma_z\\
-       + \tfrac{1}{2}\Omega(t)\bigl[\cos\varphi(t)\,\sigma_x + \sin\varphi(t)\,\sigma_y\bigr],
-\end{multline}
-where $\delta(t)$ is zero-mean stationary noise, assumed Gaussian unless stated otherwise, $d(t)$ is a
-known deterministic detuning profile (e.g.\ during neighbouring readout), and $\delta_{\mathrm{off}}$ is
-a static calibration offset.
+We use $\hbar=1$, time in s and angular frequency in rad/s. In D's rotating frame
+$H(t)=\tfrac12\delta(t)\sigma_z+\tfrac12\Omega(t)[\cos\varphi(t)\sigma_x+\sin\varphi(t)\sigma_y]$, where $\delta(t)$ collects
+every frequency shift of D. Between ideal $\pi$ pulses D's phase is $\phi=\int_0^Ty(t)\delta(t)\,dt$, with switching
+function $y=\pm1$ flipping at each pulse centre. For zero-mean Gaussian noise with two-sided spectrum $S(\omega)$
+(rad$^2$/s), $\mathrm{Var}\,\phi=\frac1{2\pi}\int S(\omega)|Y(\omega)|^2d\omega$ with $Y(\omega)=\int_0^Ty(t)e^{i\omega t}dt$.
 
-\paragraph{Spectrum and filter} With autocorrelation $C(\tau)=\langle\delta(t+\tau)\delta(t)\rangle$
-we use the two-sided PSD $S_2(\omega)=\int_{-\infty}^{\infty} C(\tau)e^{-i\omega\tau}\,d\tau$ in
-rad$^2$/s. For the switching function $y(t)$ (toggling-frame $z$ component, $\pm1$ between ideal
-$\pi$ pulses),
-\begin{gather}
-  Y(\omega)=\int_0^T y(t)e^{i\omega t}\,dt,\\
-  \chi=\operatorname{Var}\phi=\frac{1}{2\pi}\int_{-\infty}^{\infty} S_2(\omega)\,|Y(\omega)|^2\,d\omega,
-\end{gather}
-and, under the Gaussian assumption, the coherence is $W=e^{-\chi/2}$ with pure-dephasing average gate
-infidelity $r=(1-W)/3$. Low- and high-frequency cutoffs of $S_2$ are stated for every model.
+\paragraph{Metric} We score the idle window by D's average gate infidelity $\epsilon=1-F_{\rm avg}$ against
+$R_z(\theta_{\rm VZ})U_0$, with $U_0$ the ideal net pulse unitary and $\theta_{\rm VZ}$ a virtual-$Z$ (a frame update in
+software). D's idle channel is phase-covariant, so with coherence factor $c$ after the VZ, amplitude damping
+$\gamma=1-e^{-T/T_1}$, and $n$ pulses of incoherent error $r_p$,
+\begin{equation}
+\epsilon=1-\tfrac13\bigl[\tfrac12\bigl(1+2\sqrt{1-\gamma}\,c\,q^n+(1-\gamma)q^n\bigr)+1\bigr],\quad q=1-2r_p.
+\label{eq:eps}
+\end{equation}
+With dephasing alone $\epsilon=(1-c)/3$, and $c=|\langle e^{i\phi}\rangle|$ is the fringe contrast an experiment measures,
+which links QM's contrast data to infidelity.
 
-\paragraph{Energy relaxation} $T_1$ is modelled as amplitude damping with $\gamma=1-e^{-t/T_1}$ per
-free segment. Channels are composed as Pauli transfer matrices (PTMs), never by adding infidelities.
-Amplitude damping alone has average infidelity $r_{\rm AD}=(2+\gamma-2\sqrt{1-\gamma})/6\approx\gamma/3$.
+\paragraph{Is the total error the sum of the errors?} Only roughly. Small independent incoherent errors add in $\epsilon$
+to first order ($T_1$ alone gives $\epsilon\approx\gamma/3$). A coherent phase gives $\epsilon\approx\phi^2/6$, and two
+coherent phases add as angles first, so they can cancel or compound. We therefore budget errors by switching one term off
+at a time in simulation.
 
-\paragraph{Target and frame correction} Fidelity is evaluated against
-$U_{\mathrm{target}}=R_z(\theta_{\mathrm{vz}})U_0$, where $U_0$ is the ideal net control unitary of the
-sequence and $\theta_{\mathrm{vz}}$ a virtual-$Z$ correction of the known $d(t)$ (zero unless frame
-correction is allowed). A channel with PTM $R$ has average gate fidelity
-$F_{\mathrm{avg}}=(\operatorname{Tr}R'+2)/6$ with $R'=R_{\mathrm{target}}^{\mathsf T}R$. For finite
-pulses the generalized (three-component) filter function makes $W=e^{-\chi/2}$ leading-order only; the
-Monte Carlo simulator needs neither approximation. Finite pulse widths, minimum spacing and the timing
-grid are enforced for all sequences.
+\paragraph{Frame correction} A VZ removes a phase that is identical on every shot. A readout-induced phase that depends
+on A's outcome is the middle case: one VZ cannot remove it when A is in superposition, but a VZ chosen by A's outcome
+(feedforward, a real-time conditional frame rotation on QM's controller) can, up to A's assignment errors.
 
-\section{Methods}
-\label{sec:methods}
-\paragraph{Synthetic device (Scenario~A)} All device numbers are assumptions, fixed in a pre-registered
-plan (\repopath{docs/EXPERIMENT\_PLAN.md}). The idle window is $T=2\,\mu$s (alternate $4\,\mu$s), with
-square $\pi$ pulses of width $w=32$\,ns, a 4\,ns guard and pulse starts on a 4\,ns grid (an assumed
-controller tick). The dephasing PSD sums a band-limited $1/f$ term ($2\pi\cdot1$\,Hz to
-$2\pi\cdot10$\,MHz, $S_2=A/|\omega|$, $A=5.929\times10^9$, calibrated to an isolated Ramsey coherence of
-$e^{-1}$ at $10\,\mu$s), a Gaussian Ornstein--Uhlenbeck (Lorentzian) term with
-$\sigma=1.236\times10^5$\,rad/s and $\tau_c=0.5\,\mu$s, and a white floor $S_0=10^4$\,rad$^2$/s;
-$T_1=100\,\mu$s, and each trajectory draws a relative Rabi-amplitude error
-$\epsilon_\Omega\sim\mathcal N(0,0.02^2)$. Scenario~B adds a deterministic Stark-like shift of
-$2\pi\cdot0.2$\,MHz between 0.6 and 1.6\,$\mu$s (20\,ns tanh edges) as a stand-in for a neighbouring
-readout. It models a known frequency shift only, not measurement-induced dephasing.
+\section{Generic simulation and the decision rule}
+\label{sec:generic}
+The simulator samples Gaussian noise by spectral synthesis, propagates finite square $\pi$ pulses (32\,ns, 4\,ns guard,
+starts on a 4\,ns clock) and composes $T_1$ as amplitude damping. It matched analytic filter-function values in five
+pre-set cases (largest $|z|=\GthreeMaxZ$); spectroscopy fits predicted held-out decays at $\SpecGaussFullRmseRatio\times$ the
+shot-noise floor (Supplement~\ref{supp:generic}).
 
-\paragraph{Finite-pulse simulator} Gaussian noise trajectories are sampled on a 1\,ns grid by hybrid
-spectral synthesis (long periodic FFT plus explicit low-frequency random-phase quadrature; exact
-recursions for the Lorentzian and for telegraph noise). Free segments are exact $z$ rotations; pulses
-are propagated in 8 piecewise-constant sub-steps including detuning. Amplitude damping is composed per
-free segment and approximated as $\mathrm{AD}(w/2)\,U\,\mathrm{AD}(w/2)$ during pulses. The reported
-$\epsilon$ is the mean per-trajectory infidelity, which equals the channel infidelity because
-$F_{\rm avg}$ is linear in the channel. Unit tests check unitarity, zero-noise compensated infidelity
-($\le10^{-10}$ for all families), second-order convergence in time step and pulse sub-steps, and the
-$T_1$-only formula.
+\emph{Scenario A} ($1/f$, Lorentzian and white noise, $T_1=100\,\mu$s, 2\% amplitude error, $T=2\,\mu$s): XY4/XY8 sit
+within $\BenchAFourHeadroomPct\%$ of the floor set by $T_1$ and white noise, and the best held-out CMA-ES ratio
+$\epsilon_{\rm canonical}/\epsilon_{\rm CMA}$ was $\BenchAFourBothRatioHi$ (ratios above 1 favour CMA-ES).
+\emph{Scenario B} adds a known $2\pi\times0.2$\,MHz shift: CMA-ES gained a few percent at $n=4$, but timing+phase gains
+reversed under $\pm100$\,ns timing shifts (Table~\ref{tab:main}). The lesson is that the headroom between the best
+standard sequence and the floor should be computed before optimizing.
 
-\paragraph{Spectroscopy} Synthetic Ramsey, Hahn, CPMG-2 and CPMG-4 data (14 log-spaced idle times in
-$[0.1,40]\,\mu$s, 1000 shots per point, binomial shot noise, an affine state-preparation-and-measurement
-map) are fitted by binomial maximum likelihood with a parametric bootstrap. A \emph{reduced} Gaussian
-model ($1/f$ plus white) and a \emph{full} model (plus Lorentzian) are fitted with $T_1$ treated as known,
-because white dephasing and $1/T_1$ are degenerate for instantaneous pulses. Held-out data (CPMG-8,
-CPMG-16, and the training families at 13 unseen times) are drawn with an independent generator and
-never seen by the fit.
+For QM we re-ran the benchmark on Willow-like parameters with a $0.7\,\mu$s window \cite{PreRead2026}. CMA-ES ratios stayed
+at 0.996--0.999 unless we added a large measurement-induced dephasing rate, $\Gamma_m=10^6\,$s$^{-1}$, where it reached
+1.10 [1.02, 1.18] at $n=4$ (exploratory). We pre-registered a rule for QM's run: $\Gamma_m\lesssim10^5\,$s$^{-1}$ means no room
+for optimized DD, $\Gamma_m\gtrsim3\times10^5\,$s$^{-1}$ means a hardware test is worth running. The code of that re-target is
+not in the repository (Supplement~\ref{supp:limits}), so its numbers are quoted from the pre-read only.
 
-\paragraph{Optimizer and training objective} We use pycma 4.5.0 \citep{Hansen2016}, an evolution
-strategy (not reinforcement learning). Timings are encoded by $n$ unconstrained coordinates through a
-softmax over the free time with a minimum gap, snapped to the grid; unrepairable candidates are
-rejected. Phase offsets are projected so that the ideal net unitary equals the base sequence's, so
-fidelity is never graded against the wrong target. Three modes are run, timing-only, phase-only and
-timing+phase, all initialized at CPMG timing with $Y$ pulse axes. The objective is the mean infidelity
-over a fixed set of 256 frozen training trajectories (common random numbers), with a budget of 2000
-evaluations and three independent training runs (training seeds 101--103, optimizer seeds 1--3).
-A frozen finite sample makes the objective a noisy surrogate of the expected infidelity: differences
-between candidates below its sampling error can be selected by chance, and the search can fit the
-particular trajectories. We did not vary the number of training trajectories or the budget, so these
-effects are not separated from the parameterization. A deterministic filter-function objective is a
-natural alternative but was \emph{not} used in this benchmark.
+\section{The hardware experiment}
+\label{sec:hw}
+Gilad Sivan (QM) implemented the protocol as node 06w on two fixed-frequency transmon pairs (Table~\ref{tab:dev},
+Fig.~\ref{fig:qmseq}). A is prepared in $|0\rangle$, $|1\rangle$ or $|{+}\rangle$, and D starts on the equator. A square tone of
+amplitude $a$ and length $\tau$ drives A's readout resonator while D runs one of four arms during $[0,\tau]$: Ramsey (R),
+echo (E), XY4 or CPMG-8, with $\pi$ centres at $\tau(k-\frac12)/n$. D then waits $t_{\rm dep}$ \emph{without pulses} while A's
+resonator rings down, and an $X_{90}(\varphi)$ at eight phases gives a fringe $P_0=\frac12[1+C\cos(\varphi-\theta)]$.
+$C_{\rm rel}=C(a)/C(0)$ measures contrast lost to the tone, $\Delta\theta=\theta(a)-\theta(0)$ the phase it adds; in-situ
+calibration arms correct D's readout, which depends on A's state. $\Gamma_m$ is the slope of $-\ln C_{\rm rel}$ against $\tau$.
 
-\paragraph{Baselines and evaluation} At each pulse number $n$ the baselines are CPMG-$n$ ($Y$ pulses),
-XY4, XY8 (where $n$ divides), Uhrig DD (UDD-$n$) and free evolution, all with the same $T$, $w$, guard,
-grid, noise model and frame-correction privileges. The pre-registered rule selects the baseline with the
-lowest \emph{training} infidelity. All arms are then evaluated on the same held-out draws (seeds
-9001--9005, 1024 trajectories each; disjointness from training is enforced in code). We report raw
-$\epsilon$, the ratio $\epsilon_{\rm sel}/\epsilon_{\rm CMA}$ ($>1$ favours CMA-ES), and a two-stage
-paired-bootstrap 95\% interval (seeds as blocks). These intervals quantify Monte Carlo uncertainty within
-the synthetic model only; they are not significance tests and do not account for model selection or
-mismatch. The timing-only arm keeps CPMG's $Y$ axes, so it compares retimed CPMG with XY4/XY8 and
-conflates timing with the choice of phases (Sec.~\ref{sec:results}).
+\begin{table}[t]
+\centering\scriptsize\setlength{\tabcolsep}{3pt}
+\caption{The two pairs as calibrated on 14 Dec 2026 (QM's Table 2 \cite{QMReport2026}).}
+\label{tab:dev}
+\begin{tabular}{@{}lcc@{}}\toprule
+ & chip 1 & chip 2\\\midrule
+D: $T_1$, $T_2^*$, $T_{2E}$ ($\mu$s) & 122, 17, 130 & 55, 71--90, 83\\
+A: $T_1$ ($\mu$s); assignment fidelity & 71; 96--98\% & 30; 85--93\%\\
+$\pi$ pulse; D's 1Q RB fidelity & 40\,ns; 99.96\% & 32\,ns; 99.77\%\\
+A's resonator $\kappa/2\pi$; $2\chi/\kappa$ & 2.5--2.8\,MHz; $\approx$1.7 & 0.13--0.18\,MHz; $\approx$8\\
+Tone detuning, A in $|g\rangle$ / $|e\rangle$ & $+1.20$ / $-3.10$\,MHz & $0.00$ / $-1.34$\,MHz\\
+Static ZZ $\zeta/2\pi$ & 175\,kHz (magnitude) & $-210.7$\,kHz\\
+A's readout length; $t_{\rm dep}$ & 1\,$\mu$s; 400\,ns & 4.4\,$\mu$s; 5.6\,$\mu$s\\
+Shots per (setting, phase) & 800 & 2000\\
+\bottomrule\end{tabular}
+\end{table}
 
-\paragraph{Reproducibility} Each run writes an immutable \repopath{results/<run\_id>/} directory with a
-manifest (time, git commit and dirty flag, platform, package versions, configuration hash, seeds,
-command) and SHA-256 checksums. Every number, table and figure here is regenerated by
-\repopath{scripts/make\_report\_artifacts.py} from runs pinned in \repopath{report/runs.json}; the
-claim-to-artifact ledger is \repopath{report/evidence\_map.csv}. The historical full test suite
-recorded \GenTestSummary; continuous integration reruns the smoke tests on every commit.
+\paragraph{What QM found} At the calibrated amplitude $a_{\rm cal}$, $\Gamma_m$ is unresolved on both chips (per-arm fits
+$-1.7$ to $+4.1\times10^4\,$s$^{-1}$, uncertainties $0.4$--$4.4\times10^4$; we refitted every value from the CSV files and match
+QM's). By the pre-registered rule there is no room for optimized DD. Chip~1 shows small Stark shifts that DD cancels. On
+chip~2 with A in $|0\rangle$ the tone sits on A's resonance, the resonator rings up over $\approx2/\kappa\approx2\,\mu$s, and D gains
+$-3.1$\,rad in Ramsey at $\tau=4.4\,\mu$s; DD leaves $-2.0$ (E), $-1.0$ (XY4) and $-1.1$\,rad (CPMG-8). At $1.2\,a_{\rm cal}$ on
+chip~2, D's contrast falls to 0.52--0.56 at $4.4\,\mu$s in every arm, a reproducible threshold effect of open mechanism. With
+A in $|{+}\rangle$ the DD arms on chip~2 lose much more contrast than with A in a basis state. Detuned-tone controls are null.
 
-\section{Experimental results}
-\label{sec:results}
-All results are simulation predictions for the synthetic model of Sec.~\ref{sec:methods}; detailed
-tables and diagnostics are in the supplement (Tables~\ref{tab:g3}--\ref{tab:feasibility},
-Figs.~\ref{fig:bench}--\ref{fig:rob}).
+\section{Analysis of the hardware data}
+\label{sec:analysis}
+\paragraph{A model of the readout phase} We model A's resonator as a driven linear cavity,
+$\dot\alpha=-(\kappa/2+i\Delta_s)\alpha-i\varepsilon\,\mathbf 1[t<\tau]$, with QM's $\kappa$ and detunings, and take D's shift
+proportional to the photon number, $\delta_s(t)=g_s(a/a_{\rm cal})^2n_s(t)/n_{s,\rm ss}$. The ring-down continues through
+$t_{\rm dep}$. Only $g_0,g_1$ are fitted, and only on the \emph{Ramsey} arm. On chip~2, $g_0/2\pi=\PMgZeroCtwo$\,kHz and
+$g_1/2\pi=\PMgOneCtwo$\,kHz; a photon-number coupling predicts $g_1/g_0\approx0.004$ for these detunings, which the fit
+reproduces without being told. The model predicts the held-out phases with RMS errors of \PMCtwoE, \PMCtwoXYFour{} and
+\PMCtwoCPMGEight\,rad (E, XY4, CPMG-8) against \PMCtwoZeroE, \PMCtwoZeroXYFour{} and \PMCtwoZeroCPMGEight\,rad for predicting no
+phase (Fig.~\ref{fig:phase}, left). On chip~1 all phases are within $\approx0.04$\,rad of zero.
 
-\subsection{Simulator and spectroscopy validation (RQ1, RQ2)}
-In five predetermined configurations, Monte Carlo infidelity agrees with the ideal filter-function
-reference within the combined uncertainty (largest standardized discrepancy $|z|=\GthreeMaxZ$,
-Table~\ref{tab:g3}). This establishes internal consistency of two implementations of the same model,
-not device validation. The full Gaussian fit predicts 106 held-out decay points (Fig.~\ref{fig:spec})
-with RMSE $\SpecGaussFullRmseRatio\times$ the shot-noise floor and 95\% predictive coverage
-$\SpecGaussFullCov$. This is a favourable test: the data come from the same analytic forward family
-that is fitted, with $T_1$ and the $1/f$ cutoffs fixed at their true values and a single data seed.
-The spectrum itself is not uniquely identified: the Lorentzian parameters are strongly correlated, the
-band above $\sim$1\,MHz is barely constrained, and only the derived decay predictions are well
-determined.
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.49\linewidth]{fig_phase_model.pdf}\hfill
+\includegraphics[width=0.49\linewidth]{fig_feedforward.pdf}
+\caption{Left: D's readout-induced phase at $a_{\rm cal}$, QM's data (dots) and our resonator model (lines), fitted on Ramsey
+only; the other arms are predictions. Right: A in $|{+}\rangle$, our re-analysis of QM's single shots: D's contrast without
+feedforward (light), with a VZ conditioned on A's measured outcome (dark), and with the tone off (bars).}
+\label{fig:phase}
+\end{figure*}
+
+\paragraph{ZZ and A's relaxation} On chip~2, D's contrast with A in $|1\rangle$ is 0.7--0.8 even with the tone off. With static
+ZZ, D's frequency follows A's state, and A ($T_1=30\,\mu$s) relaxes at a random time during the 6--10\,$\mu$s window, so D's ZZ
+phase varies from shot to shot. With no fitted parameter this reproduces the $\tau$- and arm-dependence of the deficit
+(Ramsey and echo fall with $\tau$, XY4 and CPMG-8 stay flat) but is 0.08 high on average (0.82 against 0.73). Most of the
+loss accrues during the unprotected $t_{\rm dep}$.
+
+\paragraph{Ancilla in superposition} With A in $|{+}\rangle$ each shot ends with A in $|0\rangle$ or $|1\rangle$, and D's phase depends
+on which. We split QM's single shots by A's outcome and fitted D's fringe per outcome (Fig.~\ref{fig:phase}, right). On chip~2 at
+$\tau=4416$\,ns the branches differ by 1.9--3.1\,rad, D's contrast is 0.21--0.46 without feedforward, and conditioning
+restores 0.70--0.74. On chip~1 the branch phase in the DD arms, $-0.40$ to $-0.50$\,rad, equals $\zeta t_{\rm dep}=0.44$\,rad,
+the ZZ phase gathered during the unprotected ring-down. A noise model built without these runs predicts their branch
+phases within \ValConeT\,rad (chip~1) and \ValCtwoT\,rad (chip~2), after one binary choice made on them: the sign of $\zeta$
+relative to the fitted Stark coefficients, which QM's conventions do not fix.
+
+\begin{table}[t]
+\centering\scriptsize\setlength{\tabcolsep}{2pt}
+\caption{Error sources for D during A's readout at $a_{\rm cal}$ and the cheapest fix.}
+\label{tab:sources}
+\begin{tabular}{@{}p{2.3cm}p{2.5cm}p{3.6cm}@{}}\toprule
+Source & Size on hardware & Removed by\\\midrule
+$\Gamma_m$ & unresolved, $\lesssim4\times10^4$\,s$^{-1}$ & nothing in software or DD\\
+Readout Stark shift & chip 2: up to $-3.1$\,rad & known A: VZ; A in superposition: DD over the whole window or feedforward VZ\\
+Static ZZ & 0.44 (chip 1), 7.4\,rad (chip 2) over $t_{\rm dep}$ & balanced DD over the whole window\\
+ZZ $\times$ A relaxation & chip 2: contrast 0.73 & DD through $t_{\rm dep}$\\
+D's $T_1$ & 0.4\% (chip 1), 5\% (chip 2) & nothing; sets the floor\\
+$1.2\,a_{\rm cal}$ threshold & contrast 0.52--0.56 & stay at $a\le a_{\rm cal}$\\
+A's misassignment & 2--4\% / 7--15\% & limits feedforward, not DD\\
+\bottomrule\end{tabular}
+\end{table}
+
+\section{Scenario C: D through a full mid-circuit measurement}
+\label{sec:scenc}
+Scenario~C simulates D from the start of A's tone to the end of the ring-down, $T=\tau+t_{\rm dep}$, at A's standard readout
+length and $a_{\rm cal}$: $T=1.4\,\mu$s (chip~1) and $10\,\mu$s (chip~2), with A in $|{+}\rangle$. Per trajectory, D's frequency is
+$\zeta\,\mathbf 1[\text{A in }|1\rangle]+c_{s(t)}(a/a_{\rm cal})^2|\alpha(t)|^2+\delta_{\rm qs}$, where A relaxes at an exponential
+time, the resonator detuning switches when it does, and $\delta_{\rm qs}$ is D's quasi-static noise ($T_2^*$). D's $T_1$, white
+dephasing and a per-pulse error $r_p=1-F_{\rm RB}$ (an upper bound) enter through the infidelity formula of Sec.~\ref{sec:model}; $\Gamma_m=0$ with the bound
+as a sensitivity run. All parameters come from Table~\ref{tab:dev} or the fit above. Finite-width pulses propagated through
+the Scenario~A simulator agree with the instantaneous-flip phase model to $10^{-3}$ in coherence.
+
+\paragraph{Arms and pre-registered rule} All arms share the window, pulse width and clock: \emph{as run} (XY4 or CPMG-8
+during the tone only), \emph{uniform-$n$} and \emph{UDD-$n$} over the whole window ($n\le32$; on hardware played with XY
+phase cycling), and \emph{optimized-$n$} ($n\le8$; CMA-ES on pulse centres over 12 perturbed training models), each with a
+static VZ and with a feedforward VZ, always calibrated on independent draws. Perturbations cover QM's $\kappa$ range,
+20\% in $g_s$ and $T_1^A$, 5\% in $\zeta$, $\pm0.1$\,MHz detunings and $\pm100$\,ns tone timing; 48 held-out models are disjoint
+from training. Fixed in advance: optimization has room if the best optimized arm beats the best canonical arm by a held-out
+ratio $\ge1.05$, with a 95\% paired-bootstrap lower bound above 1, on $\ge90\%$ of held-out models.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.8\linewidth]{fig_scenario_c.pdf}
+\caption{Scenario C, held-out infidelity against pulse number (48 models, A in $|{+}\rangle$, $r_p=1-F_{\rm RB}$). Filled/solid:
+static VZ; open/dashed: feedforward VZ; triangles: QM's as-run protocol; dotted: the floor at each $n$.}
+\label{fig:scenc}
+\end{figure*}
+
+\paragraph{Results} Covering the ring-down is the large effect (Fig.~\ref{fig:scenc}, Table~\ref{tab:scenc_arms}). On
+chip~1, as-run XY4 with a static VZ gives $\epsilon=\ScCOneAsRun\times10^{-3}$, and $\ScCOneBestUniN$ uniformly spaced pulses over
+the whole window give $\ScCOneBestUni\times10^{-3}$, close to the floor. On chip~2 the same change takes D from
+$\ScCTwoAsRun$ to $\ScCTwoBestUni\times10^{-3}$. Feedforward on the as-run protocol helps less ($\ScCOneAsRunFF$ and
+$\ScCTwoAsRunFF\times10^{-3}$): it cannot undo the shot-to-shot ZZ phase and is limited by A's misassignment. Optimization has
+little left to find: the held-out ratio is $\ScCOneRatio$ $\ScCOneCI$ on chip~1 and $\ScCTwoRatio$ $\ScCTwoCI$ on chip~2, winning
+on $\ScCOneWins\%$ and $\ScCTwoWins\%$ of models, so both fail the rule (Table~\ref{tab:scenc_decision}); the decision is
+unchanged with ideal pulses and with $\Gamma_m$ at its bound. Optimization does matter at a fixed small pulse budget: at equal
+$n$ on chip~2 it beats the better of uniform and UDD by $2.0\times$ at $n=2$ and $1.23\times$ at $n=4$, because few uniformly
+spaced pulses cannot cancel the asymmetric ring-up and ring-down. Adding pulses does the same job, and these devices'
+pulses are cheap enough that standard DD with 6--8 pulses gets there.
+
+\section{Emulating the hardware experiment}
+\label{sec:twin}
+To compare with hardware on QM's own terms, we emulate node 06w shot by shot: the same settings, arms and $\pi$ centres (from
+QM's \texttt{arm\_window}), cal0/cal1 arms, eight phases, 800 or 2000 shots, D's readout with QM's A-dependent confusion
+matrices, and A's single-shot I quadrature with a blob separation fitted to the A-in-$|{+}\rangle$ runs (one constant per chip).
+The emulated data go through QM's unmodified \texttt{analyse()}. On chip~2's grid at $a_{\rm cal}$ the emulated $\Delta\theta$
+matches QM's with RMS error $\TwinGridTwoTheta$\,rad (no-phase baseline $\TwinGridTwoZero$\,rad; Table~\ref{tab:twin_val}).
+
+The improved protocol needs one change to the node: arms whose $\pi$ centres span $[0,\tau+t_{\rm dep}]$ and that skip the
+separate $t_{\rm dep}$ wait (suffix w). With QM's pulses and 1\,ns placement these windows are feasible at every $\tau$ QM ran, and
+the as-run arms are byte-identical to QM's (checked offline). Table~\ref{tab:twin_pred} gives the predicted outcome of that job
+at QM's shot counts. On chip~2 at $\tau=4416$\,ns with A in $|{+}\rangle$, the whole-window arms keep D's contrast at the tone-off
+level ($C_{\rm rel}\approx1$, and $\Delta\theta$ with A in $|0\rangle$ within 0.2\,rad of zero), against $C_{\rm rel}\approx0.72$--0.75 and
+$-0.9$\,rad for the as-run arms. Because the emulation overestimates the as-run arms on this chip, we state the test for QM
+with margin: the claim holds if a whole-window arm's $C(a_{\rm cal})$ exceeds as-run XY4's by at least 0.2 and its
+$|\Delta\theta|$ (A in $|0\rangle$) stays below 0.3\,rad; it fails otherwise. On chip~1 every arm is within shot noise of 1, so
+chip~1 cannot discriminate.
+
+\begin{table}[t]
+\centering\scriptsize\setlength{\tabcolsep}{2pt}
+\caption{Predicted outcome of the proposed job at QM's shot counts (A in $|{+}\rangle$, $a_{\rm cal}$, longest $\tau$; mean $\pm$ SD
+over 4 emulated jobs). ``w'': pulses over the whole window $[0,\tau+t_{\rm dep}]$; OPT: the Scenario~C optimized schedule.
+$C(0)$, $C(a_{\rm cal})$: D's readout-corrected contrast with the tone off and on (values above 1 come from D relaxing in the cal1 arm, as in QM's data); $C_{\rm ffwd}/C(0)$: contrast with an outcome-conditioned VZ relative to the tone-off contrast. On chip~2 the emulation overestimates the as-run arms' contrast with A in $|{+}\rangle$ by about 0.15 (Table~\ref{tab:twin_val}).}
+\label{tab:twin_pred}
+\resizebox{\columnwidth}{!}{%
+% >>> BEGIN GENERATED report/generated/twin_prediction.tex (do not edit; python scripts/manuscript.py sync-generated --write)
+\begin{tabular}{@{}l l l c c c c c@{}}\toprule
+Chip, $\tau$ & Arm & Pulses & $C(0)$ & $C(a_{\rm cal})$ & $C_{\rm rel}$ & $C_{\rm ffwd}/C(0)$ & $\Delta\theta$, A in $|0\rangle$\\\midrule
+1, 1024 ns & CPMG2w & 2, whole window & 0.99 & 1.02 & 1.02$\pm$0.03 & 1.03 & +0.02\\
+1, 1024 ns & CPMG8 & 8, tone only & 0.96 & 0.95 & 1.00$\pm$0.05 & 1.04 & -0.01\\
+1, 1024 ns & OPT2w & 2, whole window, optimized & 0.99 & 1.01 & 1.02$\pm$0.04 & 1.01 & +0.00\\
+1, 1024 ns & R & none & 0.72 & 0.78 & 1.08$\pm$0.02 & 1.35 & -0.07\\
+1, 1024 ns & XY4 & 4, tone only & 0.97 & 0.99 & 1.02$\pm$0.06 & 1.05 & +0.01\\
+1, 1024 ns & XY4w & 4, whole window & 0.99 & 1.01 & 1.02$\pm$0.05 & 1.02 & +0.02\\
+1, 1024 ns & XY8w & 8, whole window & 0.99 & 1.00 & 1.00$\pm$0.03 & 1.00 & +0.01\\
+\addlinespace
+2, 4416 ns & CPMG8 & 8, tone only & 0.84 & 0.63 & 0.75$\pm$0.02 & 1.02 & -0.87\\
+2, 4416 ns & CPMG8w & 8, whole window & 1.02 & 1.01 & 0.99$\pm$0.04 & 0.99 & +0.06\\
+2, 4416 ns & OPT8w & 8, whole window, optimized & 1.03 & 1.02 & 0.99$\pm$0.03 & 0.99 & -0.18\\
+2, 4416 ns & R & none & 0.85 & 0.29 & 0.34$\pm$0.04 & 0.92 & -2.88\\
+2, 4416 ns & XY4 & 4, tone only & 0.83 & 0.60 & 0.72$\pm$0.04 & 1.02 & -0.87\\
+2, 4416 ns & XY4w & 4, whole window & 0.99 & 1.00 & 1.01$\pm$0.02 & 1.01 & +0.07\\
+2, 4416 ns & XY8w & 8, whole window & 1.01 & 1.02 & 1.02$\pm$0.03 & 1.02 & +0.08\\
+\bottomrule\end{tabular}
+% <<< END GENERATED report/generated/twin_prediction.tex
+}
+\end{table}
+
+\section{Measurement-aware DD and conclusion}
+\label{sec:algo}
+\paragraph{Protocol} (1) Calibrate A's resonator ($\kappa$, $\Delta_{g,e}$), static ZZ, $T_1^A$, D's coherence and pulse error, and
+fit $g_0,g_1$ from QM's Ramsey arm at 3--4 amplitudes and $\ge6$ tone lengths. (2) Validate on held-out DD arms and an
+A-in-$|{+}\rangle$ run. (3) Protect D over the whole idle window $\tau+t_{\rm dep}$, not just the tone. (4) Compute the floor and
+the best standard schedule (uniform-$n$ with XY phases, UDD-$n$) with a calibrated static VZ, choosing $n$ to trade residual
+phase against pulse error. (5) Add a feedforward VZ only if branch-dependent phase remains. (6) Optimize only if the headroom
+exceeds a pre-set threshold, and keep the result only if it passes a held-out test. On QM's chips steps 3--5 give the
+improvement and step 6 stops at the standard schedule.
+
+\paragraph{Conclusion} In simulation with the noise QM measured, there is no room for optimized DD as such: across
+Scenarios A, B, the Willow re-target and C, once the frame is corrected and standard DD covers the window, what remains is
+set by $T_1$, white noise and pulse error. There is room for a better protocol, and it is large, but it is a simulation
+prediction for these two pairs. The next step is QM's job in Table~\ref{tab:twin_pred}: whole-window arms and a real-time
+conditional VZ on chip~2, more shots at $a_{\rm cal}$ to tighten $\Gamma_m$ below $10^4\,$s$^{-1}$, $|0\rangle/|1\rangle$ reference
+preparations in every A-in-$|{+}\rangle$ job, and a comparison with QM's continuous DD during $t_{\rm dep}$. Depletion pulses
+\cite{McClure2016,Bultink2016,Jerger2026} are complementary: they shorten $t_{\rm dep}$, and whole-window DD protects what remains.
+
+\section*{Acknowledgements and contributions}
+We thank Gilad Sivan and Quantum Machines for running the experiment and sharing data, code and analysis. The four authors
+contributed equally.
+
+{\raggedright\footnotesize\noindent\textbf{Code, data and supplement:}
+\url{https://github.com/christiandezabala/quantum-dd-optimizer-hardware}.\par}
+
+
+\bibliographystyle{IEEEtranN}
+\IfFileExists{refs.bib}{\bibliography{refs}}{\bibliography{report/refs}}
+
+% =====================================================================================================
+% SUPPLEMENT (does not count toward the 6-page main-paper limit). Figures, tables and equations are
+% numbered S1, S2, ...; citations refer to the reference list of the main paper.
+% =====================================================================================================
+\ddoptsupplement{Supplementary Material}
+
+\noindent This supplement holds the full tables, figures and run identifiers behind the main paper (Secs.~\ref{sec:hw}--\ref{sec:algo}). Sections~\ref{supp:hw}
+to~\ref{supp:twin} cover the hardware data, Scenario~C and the emulation of QM's node; Section~\ref{supp:generic} keeps the
+generic simulation study (Scenarios A and B) in full. Numbers in generated tables come from runs pinned in
+\repopath{report/runs\_final.json} (hardware, Scenario~C, emulation) and \repopath{report/runs.json} (Scenarios A and B).
+
+\section{Corrections to the midterm paper}
+\label{supp:corr}
+\begin{itemize}
+\item The midterm's timing-only robustness curve keeps CPMG's $Y$ axes; it compares retimed CPMG with XY4/XY8 and is not
+evidence about timing.
+\item The decision rule is stated in rates ($\Gamma_m$), not photon numbers: $\Gamma_m=8\chi^2\bar n/\kappa$ \cite{Gambetta2006}
+needs $\chi\ll\kappa$, and QM's chips have $2\chi/\kappa\approx1.7$ and $\approx8$.
+\item The pre-read's ``Ramsey phase'' column assumed the phase came from dephasing; the hardware phases are coherent shifts.
+\item Hardware statements say ``no headroom observed'': no optimized or whole-window arm has run on hardware.
+\end{itemize}
+
+\section{Hardware experiment: details}
+\label{supp:hw}
+Fig.~\ref{fig:qmseq} is QM's pulse sequence and Fig.~\ref{fig:qmgrid} chip~2's full grid. A's readout tone in the
+experiment is always a square pulse; D's arm is one waveform per (arm, $\tau$) built from the calibrated $x_{180}$ with 1\,ns
+placement, and the window runs under QM's strict timing. Settings are played in a seeded random order inside each shot.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{qm_fig_sequence.pdf}
+\caption{QM's node 06w (from \cite{QMReport2026}). D's DD arm runs only during A's tone $[0,\tau]$; the ring-down wait
+$t_{\rm dep}$ has no pulses.}
+\label{fig:qmseq}
+\end{figure}
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.75\linewidth]{qm_fig_chip2_grid.pdf}
+\caption{Chip 2, full grid (from \cite{QMReport2026}). Rows 1--2: $C_{\rm rel}$ for A in $|0\rangle$ and $|1\rangle$, flat up to
+$a_{\rm cal}$, with the $1.2\,a_{\rm cal}$ drop at long $\tau$. Row 3: D's phase shift, large with A in $|0\rangle$ and only partly
+removed by DD.}
+\label{fig:qmgrid}
+\end{figure*}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{qm_fig_readout_pulses.pdf}
+\caption{A's tone and the photon number it produces in A's resonator for A in $|g\rangle$ and $|e\rangle$ (from \cite{QMReport2026});
+shaded: the $t_{\rm dep}$ ring-down.}
+\label{fig:qmro}
+\end{figure}
+
+\section{Analysis of the hardware data: details}
+\label{supp:analysis}
+\paragraph{Readout phase model} D's phase in an arm with $n$ pulses is $(-1)^n\int y\,\delta_s\,dt$ over $[0,\tau+t_{\rm dep}]$. The
+fit uses every Ramsey point at $a/a_{\rm cal}\in\{0.25,\dots,1.2\}$ for A in $|0\rangle$ and $|1\rangle$. Letting $\kappa$ float worsens
+the held-out error (0.24--0.27\,rad), so QM's $\kappa/2\pi=0.16$\,MHz is kept. On chip~1 the fit gives $g_0/2\pi=\PMgZeroCone$ and
+$g_1/2\pi=\PMgOneCone$\,kHz; $g_1\gg g_0$ does not follow the photon-number rule, so both are fitted freely.
+\paragraph{ZZ and A's relaxation} The prediction is $|\mathrm E\,e^{i\zeta\int_0^{t_j}y\,dt}|$ with $t_j\sim\mathrm{Exp}(T_1^A)$; spreading
+CPMG over chip~2's full 10\,$\mu$s window raises the predicted ratio from 0.73 to 0.97 (8 pulses) and 0.99 (16).
+\paragraph{A-in-$|{+}\rangle$ runs} No $|0\rangle/|1\rangle$ reference preparations exist in these runs, so A's outcome is assigned by a
+two-Gaussian threshold per $(a,\tau)$; the outcome is informative only where the blobs separate (chip~2: $\tau\gtrsim2\,\mu$s).
+A VZ conditioned on the outcome only shifts the fringe phase, so its contrast is the outcome-weighted mean of the per-outcome
+contrasts. The noise-model check against these runs gives $C_{\rm rel}$ RMS errors of \ValConeC{} (chip~1) and \ValCtwoC{}
+(chip~2); on chip~2 the model's contrast is about 0.1 higher than measured, an extra loss the model does not contain.
+
+\section{Scenario C: details}
+\label{supp:scenc}
+Per trajectory A starts in $|1\rangle$ with probability $1/2$ and relaxes at $t_j\sim\mathrm{Exp}(T_1^A)$; A's resonator field is
+integrated exactly on a 4\,ns grid with a detuning that switches at $t_j$; $c_s=g_s|\kappa/2+i\Delta_s|^2$; D's quasi-static
+noise is $\mathcal N(0,2/T_2^{*2})$; $1/T_\phi=1/T_{2E}-1/2T_1$. A's reported outcome is its state at the end of the tone,
+flipped with probability one minus its assignment fidelity (0.97, 0.86). Pulse centres are snapped to QM's 4\,ns clock;
+CMA-ES uses a softmax gap parameterization that is always feasible (600 evaluations on chip~2, 300 on chip~1). Training:
+12 models $\times$ 800 trajectories; held-out: 48 models (seeds 5000--5047) $\times$ 2000. Each run directory holds
+\repopath{protocol.json}, written before evaluation.
+
+\begin{table*}[t]
+\centering\scriptsize
+\caption{Scenario C, held-out mean infidelity $10^3\epsilon$ (48 models), A in $|{+}\rangle$, $r_p=1-F_{\rm RB}$. ``Best'' arms are
+chosen on the training ensemble; the subscript gives $n$.}
+\label{tab:scenc_arms}
+% >>> BEGIN GENERATED report/generated/scenc_arms.tex (do not edit; python scripts/manuscript.py sync-generated --write)
+\begin{tabular}{@{}l l cc cc@{}}\toprule
+ & & \multicolumn{2}{c}{chip 1, $T=1.4\,\mu$s} & \multicolumn{2}{c}{chip 2, $T=10\,\mu$s}\\
+\cmidrule(lr){3-4}\cmidrule(lr){5-6}
+Arm & where pulses go & static VZ & feedforward VZ & static VZ & feedforward VZ\\\midrule
+Free evolution & none & 77.3 & 15.3 & 202.4 & 144.3\\
+As run (XY4) & tone only, as in QM's runs & 14.9 & 8.13 & 219.9 & 146.7\\
+As run (CPMG-8) & tone only & 16.9 & 9.77 & 230.3 & 154.9\\
+Best uniform & whole window & 6.40$_{n=2}$ & 6.34$_{n=2}$ & 93.6$_{n=6}$ & 88.7$_{n=6}$\\
+Best UDD & whole window & 6.40$_{n=2}$ & 6.34$_{n=2}$ & 88.9$_{n=8}$ & 88.0$_{n=8}$\\
+Best optimized & whole window & 6.34$_{n=2}$ & 6.33$_{n=2}$ & 89.6$_{n=6}$ & 87.1$_{n=6}$\\
+\midrule
+Floor ($n=0$) & $T_1$, white dephasing & \multicolumn{2}{c}{5.47} & \multicolumn{2}{c}{65.5}\\
+\bottomrule\end{tabular}
+% <<< END GENERATED report/generated/scenc_arms.tex
+\end{table*}
+
+\begin{table*}[t]
+\centering\scriptsize
+\caption{Pre-registered decision. Ratio $=\epsilon_{\rm canon}/\epsilon_{\rm opt}$ on held-out models ($>1$ favours optimization);
+wins = share of the 48 held-out models where the optimized arm is better. The rule needs ratio $\ge1.05$, a lower bound above
+1 and $\ge90\%$ wins.}
+\label{tab:scenc_decision}
+% >>> BEGIN GENERATED report/generated/scenc_decision.tex (do not edit; python scripts/manuscript.py sync-generated --write)
+\begin{tabular}{@{}l l c c c c c c@{}}\toprule
+Run & VZ & best canonical & best optimized & $10^3\epsilon_{\rm canon}$ & $10^3\epsilon_{\rm opt}$ & ratio [95\% CI] & wins\\\midrule
+chip 1, $r_p=4\times10^{-4}$ & static & uniform-2 & optimized-2 & 6.40 & 6.34 & 1.010 [1.008, 1.013] & 90\%\\
+ & feedforward & uniform-2 & optimized-2 & 6.34 & 6.33 & 1.001 [1.001, 1.002] & 83\%\\
+\addlinespace
+chip 1, $r_p=0$ & static & uniform-16 & optimized-8 & 5.48 & 5.48 & 0.999 [0.999, 0.999] & 10\%\\
+ & feedforward & uniform-16 & optimized-8 & 5.47 & 5.48 & 0.999 [0.999, 0.999] & 0\%\\
+\addlinespace
+chip 2, $r_p=2.3\times10^{-3}$ & static & uniform-6 & optimized-6 & 93.6 & 89.6 & 1.045 [1.018, 1.076] & 79\%\\
+ & feedforward & uniform-6 & optimized-6 & 88.7 & 87.1 & 1.019 [1.008, 1.031] & 81\%\\
+\addlinespace
+chip 2, $r_p=0$ & static & uniform-32 & optimized-8 & 65.9 & 71.0 & 0.928 [0.924, 0.932] & 0\%\\
+ & feedforward & uniform-32 & optimized-8 & 65.9 & 70.7 & 0.931 [0.917, 0.941] & 0\%\\
+\addlinespace
+chip 2, $r_p=2.3\times10^{-3}$, $\Gamma_m=4\times10^4$ & static & uniform-6 & optimized-6 & 137.4 & 135.3 & 1.015 [1.000, 1.036] & 29\%\\
+ & feedforward & uniform-6 & optimized-6 & 133.3 & 131.8 & 1.011 [1.003, 1.021] & 44\%\\
+\bottomrule\end{tabular}
+% <<< END GENERATED report/generated/scenc_decision.tex
+\end{table*}
+
+\begin{table*}[t]
+\centering\scriptsize
+\caption{Error budget: infidelity removed ($10^3\epsilon$) when one term is switched off (static VZ, A in $|{+}\rangle$, nominal
+model, 2000 trajectories). A minus sign means removing the term makes D worse, because coherent phases from different terms
+partly cancel.}
+\label{tab:scenc_budget}
+% >>> BEGIN GENERATED report/generated/scenc_budget.tex (do not edit; python scripts/manuscript.py sync-generated --write)
+\begin{tabular}{@{}l ccc ccc@{}}\toprule
+ & \multicolumn{3}{c}{chip 1} & \multicolumn{3}{c}{chip 2}\\\cmidrule(lr){2-4}\cmidrule(lr){5-7}
+Term switched off & as run XY4 & uniform-2 & optimized-2 & as run XY4 & uniform-6 & optimized-6\\\midrule
+Total infidelity ($10^3\epsilon$) & 14.7 & 6.40 & 6.34 & 205.8 & 84.5 & 84.3\\\midrule
+Readout Stark shift (ring-up and ring-down) & $-$0.13 & 0.05 & $-$0.08 & 72.3 & $-$0.21 & $-$1.06\\
+Static ZZ with A & 7.42 & 0.06 & 0.01 & 106.2 & 6.91 & 6.62\\
+A relaxes during the window ($T_1^A$) & 0.00 & 0.06 & 0.07 & 0.66 & 6.94 & 6.67\\
+D's quasi-static noise ($T_2^*$) & 0.12 & 0.00 & 0.00 & 0.55 & 0.00 & 0.00\\
+D's white dephasing ($T_\phi$) & 1.62 & 1.66 & 1.66 & 4.74 & 8.42 & 8.42\\
+D's $T_1$ & 3.74 & 3.79 & 3.79 & 42.2 & 53.6 & 53.6\\
+$\pi$-pulse error $r_p$ & 1.56 & 0.79 & 0.79 & 5.48 & 11.7 & 11.7\\
+\bottomrule\end{tabular}
+% <<< END GENERATED report/generated/scenc_budget.tex
+\end{table*}
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.8\linewidth]{fig_schedule_chip2.pdf}
+\caption{Chip 2: D's frequency shift during the 10\,$\mu$s window (model, trajectory average) and three pulse schedules.
+The Stark shift (A in $|0\rangle$) rings up during the tone and decays through $t_{\rm dep}$; the ZZ shift (A starting in $|1\rangle$)
+fades as A relaxes. The as-run schedule leaves the ring-down unprotected.}
+\label{fig:sched}
+\end{figure*}
+
+The error budget (Table~\ref{tab:scenc_budget}) is not additive. With A in $|{+}\rangle$ the ZZ phase already separates the two
+branches, so removing A's relaxation alone changes little, and where Stark and ZZ phases partly cancel, removing one makes D
+worse. Once DD covers the window, chip~1 is left with $T_1$, white dephasing and pulse error; chip~2 keeps about
+$7\times10^{-3}$ of ZZ-plus-relaxation error, which is what the optimizer works on. Setting $\Gamma_m$ to its bound adds about
+0.045 to every chip-2 arm (the tone lasts 4.4\,$\mu$s) and leaves the ranking unchanged.
+
+\section{Emulation of the hardware experiment: details}
+\label{supp:twin}
+\paragraph{What is reproduced} QM's settings grid with cal0/cal1 arms for every $(a,\tau,\text{prep})$; D's $Y_{90}$, the arm's
+pulses at QM's centres, the $t_{\rm dep}$ wait and $X_{90}(\varphi)$ at eight phases; D's readout through QM's Table~3 confusion
+matrices for A's state at that time; A's single-shot I quadrature; QM's \texttt{analyse()} (in-situ readout correction,
+$C_{\rm rel}$, $\Delta\theta$, post-selection with QM's \texttt{ancilla\_thresholds}). D's $T_1$ acts on the cal1 arm as on
+hardware. \paragraph{What is not} $\Gamma_m$ (zero), the $1.2\,a_{\rm cal}$ threshold, A leaving the qubit subspace, drift between
+jobs, and the order of settings. A's blob separation $S(\tau)\propto\int_0^\tau|\alpha_g-\alpha_e|dt/\sqrt\tau$ is scaled by one
+constant per chip to the separations measured in QM's A-in-$|{+}\rangle$ runs. QM's A-in-$|{+}\rangle$ jobs had no $|0\rangle/|1\rangle$
+references; the emulation adds them so that QM's own threshold routine runs.
+
+\begin{table}[t]
+\centering\scriptsize\setlength{\tabcolsep}{2pt}
+\caption{Emulation against QM's data. Top: grid at $a_{\rm cal}$, RMS error over settings. Bottom: A in $|{+}\rangle$ where A's
+outcome is informative; $C_{\rm rel}$ without and with an outcome-conditioned VZ, both relative to the tone-off contrast.}
+\label{tab:twin_val}
+\resizebox{\columnwidth}{!}{%
+% >>> BEGIN GENERATED report/generated/twin_validation.tex (do not edit; python scripts/manuscript.py sync-generated --write)
+\begin{tabular}{@{}l l c c c@{}}\toprule
+Chip & Comparison & $n$ & RMS error, $C_{\rm rel}$ & RMS error, $\Delta\theta$ (rad)\\\midrule
+1 & grid, $a_{\rm cal}$, A in $|0\rangle,|1\rangle$ & 38 & 0.042 & 0.050 (no-phase: 0.073)\\
+2 & grid, $a_{\rm cal}$, A in $|0\rangle,|1\rangle$ & 62 & 0.062 & 0.120 (no-phase: 0.582)\\
+\midrule
+Chip & A in $|{+}\rangle$, $a_{\rm cal}$: $\tau$, arm & & $C_{\rm rel}$ meas.\ / twin & feedforward meas.\ / twin\\\midrule
+1 & 512 ns, R & & 1.02 / 1.01 & 1.12 / 1.08\\
+1 & 512 ns, E & & 0.97 / 1.01 & 0.99 / 1.03\\
+1 & 512 ns, XY4 & & 1.01 / 1.03 & 1.02 / 1.06\\
+1 & 512 ns, CPMG8 & & 0.93 / 0.99 & 0.94 / 0.98\\
+1 & 1024 ns, R & & 1.05 / 1.11 & 1.36 / 1.36\\
+1 & 1024 ns, E & & 0.93 / 1.03 & 0.96 / 1.04\\
+1 & 1024 ns, XY4 & & 0.94 / 1.02 & 0.97 / 1.03\\
+1 & 1024 ns, CPMG8 & & 0.96 / 0.97 & 0.98 / 0.99\\
+2 & 4416 ns, R & & 0.42 / 0.39 & 0.87 / 0.88\\
+2 & 4416 ns, E & & 0.28 / 0.36 & 0.97 / 0.95\\
+2 & 4416 ns, XY4 & & 0.59 / 0.75 & 0.97 / 1.02\\
+2 & 4416 ns, CPMG8 & & 0.55 / 0.75 & 0.86 / 1.06\\
+\bottomrule\end{tabular}
+% <<< END GENERATED report/generated/twin_validation.tex
+}
+\end{table}
+
+
+
+\paragraph{The node change} \repopath{hardware/qm\_code/proposed/} holds QM's two files with the change marked
+\texttt{PROPOSED} and \repopath{whole\_window\_arms.diff} (62 changed lines): arms \texttt{XY4w}, \texttt{XY8w}, \texttt{CPMG8w}
+whose waveform spans $\tau+t_{\rm dep}$ and that skip the separate wait, and \texttt{custom\_arms} for explicit centres (an
+optimized schedule). Real constraints to check with QM: the longest new waveform is 10\,016 samples (chip~2, $\tau=4416$\,ns),
+against 4416 in the original job; pulse starts must land on the 1\,ns grid, which holds for every $\tau$ QM ran because
+$\tau+t_{\rm dep}$ is a multiple of 16\,ns; and a real-time conditional VZ must have A's result before D's final $X_{90}$, which
+$t_{\rm dep}=5.6\,\mu$s allows on chip~2 but 400\,ns may not on chip~1. The change was tested offline only: the as-run arms'
+waveforms are identical to QM's, and the program was not compiled against QM's framework.
+
+\section{Generic simulation study (Scenarios A and B)}
+\label{supp:generic}
+\paragraph{Simulator validation} Table~\ref{tab:g3} lists five predetermined configurations. In every configuration the
+finite-pulse Monte Carlo infidelity agrees with the analytic prediction within 1.96 standard errors ($\GthreeNtraj$
+trajectories per case; largest $|z|=\GthreeMaxZ$).
+% >>> BEGIN GENERATED report/generated/g3_table.tex (do not edit; python scripts/manuscript.py sync-generated --write)
+\begin{table}[t]
+\centering\scriptsize\setlength{\tabcolsep}{3pt}
+\caption{Gate G3: Monte-Carlo (finite-pulse simulator, 64000 noise trajectories per row, $dt=1$\,ns)
+versus filter-function prediction $r=(1-e^{-\chi/2})/3$, Scenario~A Gaussian noise without $T_1$ or
+control errors, $T=2\,\mu$s. Pass criterion: $|r_{\rm MC}-r_{\rm FF}|\le1.96\,\mathrm{SE}+$quadrature error.
+Run \runid{g3\_validation\_20261026T231608Z\_cbfe38b59354}.}
+\label{tab:g3}
+\resizebox{\columnwidth}{!}{\begin{tabular}{@{}lcccc@{}}\toprule
+Configuration & $10^3 r_{\rm FF}$ & $10^3 r_{\rm MC}\pm$SE & $z$ & Pass\\\midrule
+Free (Ramsey) & 21.785 & 21.673$\pm$0.117 & $-0.95$ & yes \\
+Hahn, $w=32$\,ns & 6.087 & 6.093$\pm$0.033 & $+0.18$ & yes \\
+CPMG-8, $w=32$\,ns & 3.548 & 3.553$\pm$0.018 & $+0.27$ & yes \\
+Hahn, instantaneous & 6.081 & 6.068$\pm$0.033 & $-0.40$ & yes \\
+CPMG-8, instantaneous & 3.518 & 3.512$\pm$0.020 & $-0.31$ & yes \\
+\bottomrule\end{tabular}}\end{table}
+% <<< END GENERATED report/generated/g3_table.tex
+
+\paragraph{Spectroscopy} Table~\ref{tab:spectroscopy} and Fig.~\ref{fig:spec} summarize the pre-registered spectroscopy run:
+the full Gaussian fit predicts held-out decays with RMSE $\SpecGaussFullRmseRatio\times$ the shot-noise floor and 95\% coverage
+$\SpecGaussFullCov$. The data share the fitted model's analytic form, so this is a favourable test.
 
 \begin{figure}[t]
 \centering
 \includegraphics[width=\linewidth]{fig_spectroscopy.pdf}
-\caption{Synthetic noise spectroscopy (full Gaussian model). (a) True and fitted two-sided PSD with a
-95\% parametric-bootstrap band; the spectrum is weakly constrained outside the sampled passbands.
-(b) Fitted decay curves with 95\% bands; open circles are independent held-out points only.}
+\caption{Synthetic noise spectroscopy (full Gaussian model): (a) true and fitted PSD with a 95\% bootstrap band; (b) fitted
+decays with 95\% bands; open circles are held-out points.}
 \label{fig:spec}
 \end{figure}
+% >>> BEGIN GENERATED report/generated/spectroscopy_table.tex (do not edit; python scripts/manuscript.py sync-generated --write)
+\begin{table*}[t]
+\centering\scriptsize
+\caption{Synthetic spectroscopy (gate G4): held-out RMSE of $P(+)$ relative to the shot-noise floor,
+95\% predictive coverage on 106 held-out points, and $1/e$ times (fit [95\% bootstrap CI], $\mu$s;
+$^\ast$ = CI excludes truth). Truth: $T_2^\ast=9.14\,\mu$s, $T_2^{\rm Hahn}=28.08\,\mu$s.
+``telegraph'' = Lorentzian replaced by telegraph noise (misspecification control). Seeds
+5001/5002/5003, $n_{\rm boot}=200$. Run \runid{spectroscopy\_scenario\_a\_20261026T235246Z\_8b272601c344}.}
+\label{tab:spectroscopy}
+\begin{tabular}{@{}llccccc@{}}\toprule
+Truth & Fit model & RMSE/floor & Coverage & $T_2^\ast$ & $T_2^{\rm Hahn}$ & Success\\\midrule
+gaussian & full ($\alpha=1$) & 1.15 & 0.934 & 8.40 [7.79, 9.08]$^\ast$ & 26.48 [24.72, 28.00]$^\ast$ & yes \\
+gaussian & full ($\alpha$ free) & 1.15 & 0.934 & 8.43 [7.72, 9.04]$^\ast$ & 26.14 [24.63, 28.38] & yes \\
+gaussian & reduced & 1.26 & 0.877 & 8.30 [7.71, 8.89]$^\ast$ & 26.52 [25.14, 27.94]$^\ast$ & yes \\
+telegraph & full ($\alpha=1$) & 1.05 & 0.962 & 8.69 [8.04, 9.48] & 27.12 [25.28, 29.01] & yes \\
+telegraph & reduced & 1.16 & 0.934 & 8.49 [7.86, 9.09]$^\ast$ & 27.29 [25.72, 28.88] & yes \\
+\bottomrule\end{tabular}\end{table*}
+% <<< END GENERATED report/generated/spectroscopy_table.tex
 
-\subsection{Scenario A: canonical DD versus optimization (RQ3)}
-Table~\ref{tab:main} and Fig.~\ref{fig:benchratio} summarize the pre-registered held-out comparison.
-The training-only rule selects XY4 at $n=4$ and XY8 at $n=8,16$. The largest ratio is
-$\BenchAFourBothRatioHi$ (one $n=4$ timing+phase run), a gain of about 1\% whose interval includes 1;
-phase-only ratios lie within $\pm0.4\%$ of 1, and timing+phase is otherwise neutral or worse.
-
-The model leaves little room for any optimizer. XY8 reaches $\epsilon=\BenchASixteenSelEps$ at $n=16$,
-against a pulse-independent floor of $\FloorA$ set by $T_1$ and white dephasing (which ideal refocusing
-does not suppress). An optimizer that removed every decouplable error would therefore reduce infidelity
-by at most $\BenchASixteenHeadroomPct\%$ at $n=16$ and $\BenchAFourHeadroomPct\%$ at $n=4$
-(Table~\ref{tab:main}). The Scenario~A null result is thus a statement about this model's headroom as
-much as about the optimizer, and it does not show that CMA-ES is ineffective for DD in general.
-
-The timing-only arm (ratios $\BenchASixteenTimingRatioLo$--$\BenchAFourTimingRatioHi$) fails for a
-different reason: it keeps CPMG's $Y$ axes, and CPMG accumulates the 2\% amplitude error that XY-type
-phase cycling cancels. It therefore measures retimed CPMG against XY4/XY8, not the value of timing
-optimization. In one exploratory run that optimized timings with XY8 phases fixed
-(Fig.~\ref{fig:conv}), validation infidelity reached $\ConvTimingXYValFinal$, equal to XY8
-($\ConvBestBaselineVal$) at this precision. In both that run and the timing+phase run, training
-infidelity fell well below XY8's ($\ConvTimingXYTrainFinal$ and $\ConvTrainFinal$ versus
-$\ConvBestBaselineTrain$) without any validation gain, consistent with fitting the 256 frozen
-trajectories.
-
+\paragraph{Scenario A} Table~\ref{tab:main}, Table~\ref{tab:bench} and Figs.~\ref{fig:benchratio}--\ref{fig:bench} report the
+held-out comparison. The training-only rule selects XY4 at $n=4$ and XY8 at $n=8,16$; the largest ratio is
+$\BenchAFourBothRatioHi$, and an optimizer that removed every decouplable error could reduce infidelity by at most
+$\BenchASixteenHeadroomPct\%$ at $n=16$. The timing-only arm keeps CPMG's $Y$ axes, which accumulate the 2\% amplitude error
+that XY phase cycling cancels, so it is not evidence about timing.
 % >>> BEGIN GENERATED report/generated/main_table.tex (do not edit; python scripts/manuscript.py sync-generated --write)
 \begin{table}[t]
 \centering\scriptsize\setlength{\tabcolsep}{3pt}
@@ -563,184 +954,18 @@ B & 4 & XY4 & 11.1 & 10.6 & 0.568--0.612 & 1.008--1.048 & 1.024--1.050 \\
 \begin{figure}[t]
 \centering
 \includegraphics[width=\linewidth]{fig_benchmark_ratio.pdf}
-\caption{Held-out ratio $\epsilon_{\rm sel}/\epsilon_{\rm CMA}$ ($>1$ favours CMA-ES) for each of three
-training runs, at the same $n$ and $T=2\,\mu$s as the training-selected baseline named under each $n$.
-Bars: pooled paired-bootstrap 95\% intervals (Monte Carlo uncertainty within the model only).
-Timing-only CMA-ES (ratios $\BenchASixteenTimingRatioLo$--$\BenchBFourTimingRatioHi$) is omitted for
-clarity; see Table~\ref{tab:main}.}
+\caption{Held-out ratio $\epsilon_{\rm sel}/\epsilon_{\rm CMA}$ ($>1$ favours CMA-ES) for three training runs, $T=2\,\mu$s;
+bars are pooled paired-bootstrap 95\% intervals.}
 \label{fig:benchratio}
 \end{figure}
-
-\subsection{Scenario B: readout-like detuning (RQ4)}
-Scenario~B adds a known, deterministic Stark-like frequency profile; it does not model stochastic
-measurement-induced dephasing or measured readout. At $n=8$ the four pre-registered arms reach
-$\epsilon=\BArmNoDD$ (no DD, no frame correction), $\BArmVzOnly$ (virtual-$Z$ only), $\BArmDDVz$ (best
-canonical DD plus virtual-$Z$) and $\BArmCMAVz$ (CMA-ES plus virtual-$Z$), so most of the benefit comes
-from frame correction combined with any XY-type sequence. At the nominal profile CMA-ES beats
-XY4 plus virtual-$Z$ only at $n=4$, by ratios $\BenchBFourPhaseRatioLo$--$\BenchBFourPhaseRatioHi$
-(phase-only) and $\BenchBFourBothRatioLo$--$\BenchBFourBothRatioHi$ (timing+phase). The pre-registered
-robustness sweep reverses the timing+phase gain: under $\pm50$--$100$\,ns readout-timing shifts its
-worst case reaches $\RobBFourBothWorstMax$ against $\RobBFourDDWorst$ for XY4 plus virtual-$Z$
-(Table~\ref{tab:robustness}, Fig.~\ref{fig:rob}). Only the $n=4$ phase-only sequences stay marginally
-better in all ten perturbed profiles. These $n=4$ cells were singled out after inspecting about 27
-Scenario~B comparisons and are exploratory.
-
-\subsection{Ablations and model mismatch (RQ5)}
-The exploratory ablations, added after the pre-registered results and evaluated on the same test seeds,
-probe whether headroom changes the conclusion. Removing $T_1$ and the white floor (``colored only'')
-lowers XY8's infidelity to $\AblColoredSixteenSelEps$ at $n=16$, two orders of magnitude of headroom.
-Even so, within the same 2000-evaluation budget CMA-ES gained at most 0.4\% over XY8 at $n=8$ (ratios
-up to $\AblColoredEightPhaseRatioHi$) and timing+phase lost substantially at $n=16$ (ratio
-$\AblColoredSixteenBothRatioLo$--$\AblColoredSixteenBothRatioHi$; Table~\ref{tab:ablation}). Optimizing
-on a model \emph{fitted} from synthetic spectroscopy and testing on the truth gives ratios
-$\MBFitFullFourRatioLo$--$\MBFitFullFourRatioHi$ at $n=4$ (Table~\ref{tab:model_based}), so
-identification error adds loss.
-
-\section{Discussion and limitations}
-\label{sec:discussion}
-\paragraph{Interpretation} Under the pre-registered model the answer to RQ3 is negative, but the test
-had limited discriminatory power: XY4/XY8 already suppress the decouplable colored noise, and the
-remaining infidelity is set by $T_1$ and white dephasing. The headroom in Table~\ref{tab:main} should be
-computed before any search. Where headroom exists (the colored-only ablation), our configuration still
-did not generalize better than XY-family designs. Training gains on frozen trajectories, the timing-only
-arm's CPMG phases, and a search that starts from CPMG rather than XY8 are all plausible contributors.
-These are statements about this parameterization, budget and synthetic model, not about CMA-ES or
-learned DD in general. The one positive signal (Scenario~B, $n=4$) is a few percent, was identified
-after the fact, and would need a new pre-registered test.
-
-\paragraph{Limitations}
-\begin{itemize}
-  \item All evidence is synthetic: device parameters are assumptions, and optimizing against the model
-    used for evaluation is circular. Spectroscopy data share the fitted model's analytic form.
-  \item Noise is Gaussian and stationary (the telegraph control is nearly Gaussian at our parameters).
-    Scenario~B is a known frequency shift; measurement-induced dephasing is not modelled.
-  \item $T_1$ during pulses is approximated; leakage, crosstalk, finite bandwidth and pulse shaping are
-    absent, and pulse errors are a static per-trajectory amplitude error.
-  \item Intervals capture Monte Carlo sampling only; five test seeds resolve seed-level variability
-    coarsely. The ablations and convergence diagnostic are exploratory and reused the test seeds, and
-    robustness to drift, Stark rise time and grid quantization was not evaluated.
-  \item $\PinnedRunsDirty$ of the $\PinnedRunsTotal$ pinned runs recorded a dirty working tree
-    without the uncommitted diff: the \PinnedRunsDirtyList. Their checksums prove the stored files are
-    unchanged, not which code produced them; the manifests are preserved as recorded, and a later clean
-    rerun would not establish the historical code either.
-  \item No hardware was used. The QUA (Quantum Machines) adapter is a schedule translator marked
-    \emph{not hardware tested}. Bibliographic identities were checked against arXiv; remaining
-    publisher metadata checks are listed in \repopath{docs/CITATION\_AUDIT.md}.
-\end{itemize}
-
-\paragraph{Roadmap} (i) With authorization, measure $T_1$, Ramsey, Hahn and CPMG decays and spectator
-phase during neighbour readout on the target device, to establish whether the decouplable colored
-component is large enough for optimization to matter. (ii) Model measurement-induced dephasing as
-non-stationary noise and repeat Scenario~B. (iii) Pre-register a new benchmark with an analytic
-filter-function or larger-sample objective, an XY8 starting point and timing-only arms with XY phases.
-
-\section*{Author contributions}
-Christian De Zabala F., Madeline Feldner, Zarar Haider, and Udaya Vijay Anand contributed equally to
-this project, including its research, implementation, evaluation, and report preparation.
-
-{\raggedright\footnotesize\noindent\textbf{Code, data and supplement:}
-\url{https://github.com/udsy19/quantum-dd-optimizer}; project website
-\url{https://udsy19.github.io/quantum-dd-optimizer/}.\par}
-
-\bibliographystyle{IEEEtranN}
-\IfFileExists{refs.bib}{\bibliography{refs}}{\bibliography{report/refs}}
-
-% =====================================================================================================
-% SUPPLEMENT (does not count toward the 6-page main-paper limit). Figures, tables and equations are
-% numbered S1, S2, ...; citations refer to the reference list of the main paper.
-% =====================================================================================================
-\ddoptsupplement{Supplementary Material: Detailed Synthetic Results}
-
-\noindent This supplement extends Sec.~\ref{sec:results} of the main paper with full tables, run
-identifiers and diagnostics. All numbers are simulation predictions for the synthetic model of
-Sec.~\ref{sec:methods}, generated from the recorded runs listed in Appendix~\ref{supp:prov}; none is a
-measurement. Citations refer to the main paper's reference list.
-
-\section{Simulator validation (RQ1)}
-\label{supp:g3}
-Table~\ref{tab:g3} lists five predetermined configurations: free evolution, Hahn and CPMG-8, the last
-two with both 32\,ns and instantaneous pulses. In every configuration the finite-pulse Monte Carlo
-infidelity agrees with the analytic prediction within $1.96$ standard errors ($\GthreeNtraj$
-trajectories per case; largest $|z|=\GthreeMaxZ$), and halving the noise time step changes each
-estimate by less than the combined statistical error. The PSD normalization, filter function, noise
-sampler and propagator are therefore mutually consistent at the resolution of this test (standard
-errors of $\GthreeRelSELo$--$\GthreeRelSEHi\%$ of $r$).
-
-% >>> BEGIN GENERATED report/generated/g3_table.tex (do not edit; python scripts/manuscript.py sync-generated --write)
-\begin{table}[t]
-\centering\scriptsize\setlength{\tabcolsep}{3pt}
-\caption{Gate G3: Monte-Carlo (finite-pulse simulator, 64000 noise trajectories per row, $dt=1$\,ns)
-versus filter-function prediction $r=(1-e^{-\chi/2})/3$, Scenario~A Gaussian noise without $T_1$ or
-control errors, $T=2\,\mu$s. Pass criterion: $|r_{\rm MC}-r_{\rm FF}|\le1.96\,\mathrm{SE}+$quadrature error.
-Run \runid{g3\_validation\_20261026T231608Z\_cbfe38b59354}.}
-\label{tab:g3}
-\resizebox{\columnwidth}{!}{\begin{tabular}{@{}lcccc@{}}\toprule
-Configuration & $10^3 r_{\rm FF}$ & $10^3 r_{\rm MC}\pm$SE & $z$ & Pass\\\midrule
-Free (Ramsey) & 21.785 & 21.673$\pm$0.117 & $-0.95$ & yes \\
-Hahn, $w=32$\,ns & 6.087 & 6.093$\pm$0.033 & $+0.18$ & yes \\
-CPMG-8, $w=32$\,ns & 3.548 & 3.553$\pm$0.018 & $+0.27$ & yes \\
-Hahn, instantaneous & 6.081 & 6.068$\pm$0.033 & $-0.40$ & yes \\
-CPMG-8, instantaneous & 3.518 & 3.512$\pm$0.020 & $-0.31$ & yes \\
-\bottomrule\end{tabular}}\end{table}
-% <<< END GENERATED report/generated/g3_table.tex
-
-\section{Spectroscopy and held-out prediction (RQ2)}
-\label{supp:spec}
-Table~\ref{tab:spectroscopy} and Fig.~\ref{fig:spec} summarize the pre-registered spectroscopy run.
-With the correctly specified full Gaussian model, every fitted parameter's 95\% bootstrap interval
-contains the truth. The reduced model (no Lorentzian) predicts worse ($\SpecGaussRedRmseRatio\times$
-floor, coverage $\SpecGaussRedCov$), but the pre-set failure thresholds do not flag it. For this seed
-the bootstrap intervals for $T_2^\ast$ and $T_2^{\rm Hahn}$ exclude the true values
-($\SpecTruthTtwoStar$ and $\SpecTruthTtwoHahn\,\mu$s) although each parameter interval covers; with a
-single recorded seed we cannot tell chance from a systematic bias of the derived-time intervals. Some
-parameter intervals are wide (the white-noise level spans four orders of magnitude). The Lorentzian
-$(\sigma,\tau_c)$ is strongly correlated, white dephasing and $1/T_1$ are degenerate, and the $1/f$ low
-cutoff is not identifiable. The telegraph misspecification control is nearly Gaussian at Scenario~A
-parameters (motional narrowing) and the full model fits it well (RMSE $\SpecTelFullRmseRatio\times$
-floor), so this control is weak.
-
-% >>> BEGIN GENERATED report/generated/spectroscopy_table.tex (do not edit; python scripts/manuscript.py sync-generated --write)
-\begin{table*}[t]
-\centering\scriptsize
-\caption{Synthetic spectroscopy (gate G4): held-out RMSE of $P(+)$ relative to the shot-noise floor,
-95\% predictive coverage on 106 held-out points, and $1/e$ times (fit [95\% bootstrap CI], $\mu$s;
-$^\ast$ = CI excludes truth). Truth: $T_2^\ast=9.14\,\mu$s, $T_2^{\rm Hahn}=28.08\,\mu$s.
-``telegraph'' = Lorentzian replaced by telegraph noise (misspecification control). Seeds
-5001/5002/5003, $n_{\rm boot}=200$. Run \runid{spectroscopy\_scenario\_a\_20261026T235246Z\_8b272601c344}.}
-\label{tab:spectroscopy}
-\begin{tabular}{@{}llccccc@{}}\toprule
-Truth & Fit model & RMSE/floor & Coverage & $T_2^\ast$ & $T_2^{\rm Hahn}$ & Success\\\midrule
-gaussian & full ($\alpha=1$) & 1.15 & 0.934 & 8.40 [7.79, 9.08]$^\ast$ & 26.48 [24.72, 28.00]$^\ast$ & yes \\
-gaussian & full ($\alpha$ free) & 1.15 & 0.934 & 8.43 [7.72, 9.04]$^\ast$ & 26.14 [24.63, 28.38] & yes \\
-gaussian & reduced & 1.26 & 0.877 & 8.30 [7.71, 8.89]$^\ast$ & 26.52 [25.14, 27.94]$^\ast$ & yes \\
-telegraph & full ($\alpha=1$) & 1.05 & 0.962 & 8.69 [8.04, 9.48] & 27.12 [25.28, 29.01] & yes \\
-telegraph & reduced & 1.16 & 0.934 & 8.49 [7.86, 9.09]$^\ast$ & 27.29 [25.72, 28.88] & yes \\
-\bottomrule\end{tabular}\end{table*}
-% <<< END GENERATED report/generated/spectroscopy_table.tex
-
-\section{Scenario A: full benchmark (RQ3)}
-\label{supp:bench}
-Table~\ref{tab:bench} and Fig.~\ref{fig:bench} report every arm. The selected baselines reach
-$\epsilon=\BenchAFourSelEps$, $\BenchAEightSelEps$ and $\BenchASixteenSelEps$ at $n=4,8,16$.
-Phase-only ratios are $\BenchASixteenPhaseRatioLo$--$\BenchAFourPhaseRatioHi$. The phases it finds are
-not XY-type: at $n=4$ they form a sign-alternated single-axis pattern ($a,\bar a,\bar a,a$), and at
-$n=8,16$ they are non-canonical, so several phase patterns reach the same floor. Timing+phase ratios
-are $\BenchAFourBothRatioLo$--$\BenchAFourBothRatioHi$ at $n=4$ and at most $\BenchASixteenBothRatioHi$
-at $n=8,16$. Timing-only ratios fall to $\BenchASixteenTimingRatioLo$ because the arm keeps CPMG's $Y$
-axes (main paper, Sec.~\ref{sec:results}). At $T=4\,\mu$s, timing+phase is worse than XY8 (ratio
-$\BenchATfourSixteenBothRatioLo$--$\BenchATfourSixteenBothRatioHi$ at $n=16$; Table~\ref{tab:ablation}).
 
 \begin{figure*}[t]
 \centering
 \includegraphics[width=0.92\linewidth]{fig_benchmark.pdf}
-\caption{Held-out infidelity of every arm at equal $n$, $T=2\,\mu$s, $w=32$\,ns (mean over test seeds
-9001--9005, 1024 trajectories each; CMA-ES: mean over 3 training runs; Monte Carlo standard errors are
-smaller than the markers). The dashed line is the analytic floor from $T_1$ and white noise. Scenario~B
-arms use virtual-$Z$ from the nominal Stark profile. Near the floor the markers overlap;
-Fig.~\ref{fig:benchratio} shows the comparison with the selected baseline as a ratio.}
+\caption{Held-out infidelity of every arm at equal $n$, $T=2\,\mu$s, $w=32$\,ns. Dashed: the analytic floor from $T_1$ and white
+noise. Scenario~B arms use virtual-$Z$ from the nominal Stark profile.}
 \label{fig:bench}
 \end{figure*}
-
 % >>> BEGIN GENERATED report/generated/bench_table.tex (do not edit; python scripts/manuscript.py sync-generated --write)
 \begin{table*}[t]
 \centering\scriptsize\setlength{\tabcolsep}{4pt}
@@ -765,39 +990,17 @@ B (virtual-$Z$) & 4 & 28.8 & 20.5 & 11.1 & --- & 20.2 & XY4 & 18.6 (0.568--0.612
 \bottomrule\end{tabular}\end{table*}
 % <<< END GENERATED report/generated/bench_table.tex
 
-\paragraph{Convergence diagnostic} Fig.~\ref{fig:conv} follows a single exploratory training run at
-$n=8$ with validation seeds 8001--8002, disjoint from the test seeds. The recorded run contains two
-configurations: timing+phase started from CPMG, as in the benchmark, and timing-only with XY8 phases
-held fixed. The latter is \emph{not} the pre-registered timing-only arm, which keeps CPMG-$Y$ phases.
-Timing+phase training infidelity falls to $\ConvTrainFinal$, below XY8's $\ConvBestBaselineTrain$, while
-its validation infidelity stays at $\ConvValFinal$ against $\ConvBestBaselineVal$ for XY8. Timing-only
-with XY8 phases reaches $\ConvTimingXYTrainFinal$ (training) and $\ConvTimingXYValFinal$ (validation).
-Both training gains come from fitting the 256 frozen trajectories and do not generalize.
-
 \begin{figure}[t]
 \centering
 \includegraphics[width=\linewidth]{fig_convergence.pdf}
-\caption{Exploratory convergence diagnostic (Scenario~A, $n=8$, training seed 101): training (dashed)
-and validation (solid) infidelity of the best-so-far CMA-ES candidate versus evaluations. Green:
-timing+phase started from CPMG ($Y$ axes). Pink: timing-only with XY8 phases fixed, a configuration
-different from the pre-registered timing-only arm (CPMG-$Y$ phases); its search stopped after 851
-evaluations. Horizontal lines: XY8.}
+\caption{Exploratory convergence diagnostic (Scenario~A, $n=8$): training (dashed) and validation (solid) infidelity of the
+best-so-far CMA-ES candidate. Training gains without validation gains indicate fitting the frozen trajectories.}
 \label{fig:conv}
 \end{figure}
 
-\section{Scenario B: robustness (RQ4)}
-\label{supp:scenb}
-At the nominal Stark profile the bracket formed by the three per-run 95\% Monte Carlo intervals for
-$n=4$ timing+phase is $\BenchBFourBothCILo$--$\BenchBFourBothCIHi$; at $n=8,16$ there is no
-few-percent gain (Table~\ref{tab:bench}). In the robustness sweep (Table~\ref{tab:robustness},
-Fig.~\ref{fig:rob}), $n=4$ timing+phase wins in only $\RobBFourBothWinsMin$--$\RobBFourBothWinsMax$ of
-the 10 perturbed profiles (two of which are nominal duplicates), and at $n=8$ two of three runs lose in
-all 10. The $n=4$ phase-only sequences remain better than XY4 plus virtual-$Z$ in all 10 perturbations
-in all three runs (worst case $\RobBFourPhaseWorstMax$ versus $\RobBFourDDWorst$), a few-percent,
-model-specific effect. Virtual-$Z$ alone degrades to $\RobBFourVzWorst$ under a $\pm20\%$ amplitude
-error; timing shifts leave it unaffected because the integrated phase of a shift that stays inside the
-window is unchanged. No readout-aware sequence design beyond these arms was evaluated.
-
+\paragraph{Scenario B} In the robustness sweep (Table~\ref{tab:robustness}, Fig.~\ref{fig:rob}), $n=4$ timing+phase wins in only
+$\RobBFourBothWinsMin$--$\RobBFourBothWinsMax$ of 10 perturbed profiles; phase-only sequences stay better than XY4 plus VZ in all
+10 (worst case $\RobBFourPhaseWorstMax$ against $\RobBFourDDWorst$), a few-percent, model-specific effect.
 % >>> BEGIN GENERATED report/generated/robustness_table.tex (do not edit; python scripts/manuscript.py sync-generated --write)
 \begin{table}[t]
 \centering\scriptsize\setlength{\tabcolsep}{3pt}
@@ -820,23 +1023,13 @@ $n$ & CMA-ES mode & VZ only & DD+VZ & CMA-ES+VZ (runs) & wins/10\\\midrule
 \begin{figure}[t]
 \centering
 \includegraphics[width=\linewidth]{fig_robustness_b.pdf}
-\caption{Scenario~B robustness at $n=4$, all three training runs: (a) Stark amplitude and (b) readout
-timing shift perturbed in evaluation while every virtual-$Z$ angle uses the nominal profile.
-Timing+phase CMA-ES (dashed) degrades under timing shifts; phase-only (dotted) does not.}
+\caption{Scenario~B robustness at $n=4$: (a) Stark amplitude and (b) readout timing perturbed in evaluation while every VZ
+uses the nominal profile. Timing+phase CMA-ES (dashed) degrades under timing shifts; phase-only (dotted) does not.}
 \label{fig:rob}
 \end{figure}
 
-\section{Ablations, model mismatch and timing feasibility (RQ5)}
-\label{supp:abl}
-Table~\ref{tab:ablation} collects the post-hoc ablations. In the colored-only case phase-only gains at
-most $\AblColoredFourPhaseRatioHi$ at $n=4$. Within this budget and parameterization (starting from
-CPMG, with $2n$ free coordinates) CMA-ES did not find sequences that generalize better than XY-family
-designs. The training-only selection rule can pick a baseline that is slightly worse on test (UDD in
-the no-amplitude-error ablation), which inflates ratios there by $<1\%$. In the model-based pipeline
-(Table~\ref{tab:model_based}) the reduced fitted model gives ratios
-$\MBFitRedFourRatioLo$--$\MBFitRedFourRatioHi$ at $n=4$, and its baseline-selection rule sometimes
-picks the weaker family. Table~\ref{tab:feasibility} lists the timing constraints of every sequence.
-
+\paragraph{Ablations, model mismatch, feasibility} Table~\ref{tab:ablation} collects post-hoc ablations, Table~\ref{tab:model_based}
+the model-based pipeline and Table~\ref{tab:feasibility} the timing constraints of every sequence.
 % >>> BEGIN GENERATED report/generated/ablation_table.tex (do not edit; python scripts/manuscript.py sync-generated --write)
 \begin{table*}[t]
 \centering\scriptsize
@@ -905,11 +1098,23 @@ $T$ ($\mu$s) & $n$ & Feasible & Infeasible & Max shift (ns) & Min gap (ns)\\\mid
 \bottomrule\end{tabular}}\end{table}
 % <<< END GENERATED report/generated/feasibility_table.tex
 
-\section{Provenance of the reported runs}
-\label{supp:prov}
-The dirty-tree runs are listed in the main paper (Sec.~\ref{sec:discussion}); the claim ledger and
-its review status are in \repopath{report/evidence\_map.csv}, where every row still awaits human
-review. All numbers were regenerated from these checksum-verified runs:\par
-{\raggedright\footnotesize\noindent \GenRunIDs.\par}
+\section{Limitations, code status and provenance}
+\label{supp:limits}
+\begin{itemize}
+\item Scenario~C and the emulation are simulations. QM's runs contain no optimized or whole-window arm, so the hardware
+supports ``no headroom observed'', not ``optimized DD lost on hardware''.
+\item One pair per chip and one day of calibration; chip~1's phases are at the noise level.
+\item The resonator is linear and D's shift is proportional to A's photon number; the $1.2\,a_{\rm cal}$ threshold loss, leakage and
+heating are not modelled. Pulse error is incoherent with the RB error as an upper bound.
+\item The tone-off ZZ$\times T_1^A$ check is 0.08 off in level; QM's readout-correction systematics may explain it, which we have
+not shown.
+\item Continuous DD (QM's line of work) was not simulated.
+\item The Willow re-target's code (\texttt{ddopt.measurement} and runs \texttt{willow\_mid\_hw\_*} named in the pre-read) is not in
+either GitHub repository on 15 Dec 2026; its numbers are quoted from the pre-read, status PENDING until its author pushes it.
+\end{itemize}
+Hardware data, QM's code and our analysis are in \repopath{hardware/}; Scenario~C in \repopath{src/ddopt/scenario\_c.py},
+\repopath{configs/scenario\_c\_chip*.json} and \repopath{scripts/run\_scenario\_c.py}; the emulation in
+\repopath{src/ddopt/mid\_twin.py} and \repopath{scripts/run\_mid\_twin.py}; tables and figures from
+\repopath{scripts/make\_final\_artifacts.py}. Midterm runs: {\raggedright\footnotesize \GenRunIDs.\par}
 
 \end{document}

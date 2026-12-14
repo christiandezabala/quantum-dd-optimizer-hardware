@@ -195,15 +195,16 @@ def test_no_latex_leftovers_and_macros_expanded(index, macros):
 
 @needs_pandoc
 def test_headline_numbers_come_from_numbers_tex(index, macros, site):
-    for name in ("FloorA", "BenchASixteenSelEps", "GthreeMaxZ", "SpecGaussFullRmseRatio", "RobBFourBothWorstMax",
-                 "RobBFourDDWorst", "ConvValFinal", "ConvTrainFinal", "TestsPassed"):
+    # final report (15 Dec 2026): midterm macros still used in the text (Scenarios A/B, simulator validation)
+    for name in ("GthreeMaxZ", "SpecGaussFullRmseRatio", "BenchAFourBothRatioHi", "SpecGaussFullCov",
+                 "RobBFourDDWorst", "RobBFourPhaseWorstMax"):
         assert B.tex_value_html(macros[name]) in index, name
         assert f'data-macro="{name}"' in index
     nums = json.loads((site[0] / "data" / "numbers.json").read_text())
     assert {k: v["tex"] for k, v in nums.items()} == macros
     runs = set(json.loads((ROOT / "report" / "runs.json").read_text()).values())
     spans = re.findall(r'<span class="num"[^>]*data-provenance="([^"]+)"', index)
-    assert len(spans) > 30  # includes the macros inside the rendered paper text
+    assert len(spans) > 20  # includes the macros inside the rendered paper text
     assert set(spans) <= runs
 
 
@@ -321,7 +322,7 @@ def test_paper_json_schema(paper_json):
     assert paper_json["source"]["manuscript"] == "report/merged.tex" and "main" not in paper_json["source"]
     assert "appendix_intro_html" in paper_json
     labels = paper_json["labels"]
-    assert labels["paper"]["tab:main"] == "I" and labels["paper"]["fig:spec"] == "1"
+    assert labels["paper"]["tab:dev"] == "I" and labels["paper"]["fig:phase"] == "1"
     assert all(v.startswith("S") for k, v in labels["appendix"].items() if k.startswith(("fig:", "tab:", "eq:")))
     assert not set(labels["paper"]) & set(labels["appendix"])
 
@@ -348,7 +349,7 @@ def test_paper_json_content_is_clean(paper_json, macros):
     assert not re.search(r"\\[A-Za-z]+", text), re.findall(r"\\[A-Za-z]+", text)[:5]
     for name in macros:
         assert f"\\{name}" not in blob, name
-    assert 'data-macro="BenchASixteenSelEps"' in blob  # numbers keep their provenance
+    assert 'data-macro="BenchAFourBothRatioHi"' in blob  # numbers keep their provenance
     tables = sum(s["html"].count('class="table-figure paper-table"') for s in paper_json["appendix_sections"])
     figures = paper_json["figures"]
     assert tables >= 1 and len(figures) >= 1

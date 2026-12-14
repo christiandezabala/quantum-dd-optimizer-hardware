@@ -84,6 +84,8 @@ class Draws:
     reported: np.ndarray  # (n_traj,) 0/1
     dt: float
     model: ChipModel
+    s0: np.ndarray | None = None   # A's state at t = 0
+    tj: np.ndarray | None = None   # A's relaxation time (-1 if A started in |0>)
 
 
 def draw(m: ChipModel, n_traj: int, seed: int) -> Draws:
@@ -119,7 +121,7 @@ def draw(m: ChipModel, n_traj: int, seed: int) -> Draws:
     true_out = ((s0 == 1) & (tj > t_off)).astype(int)
     flip = rng.random(n_traj) > m.assign
     reported = np.where(flip, 1 - true_out, true_out)
-    return Draws(t_mid=t_mid, delta=delta, reported=reported, dt=dt, model=m)
+    return Draws(t_mid=t_mid, delta=delta, reported=reported, dt=dt, model=m, s0=s0, tj=tj)
 
 
 # ----------------------------------------------------------------------------------------------- schedules

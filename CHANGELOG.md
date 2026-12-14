@@ -34,7 +34,7 @@ the pinned runs in `report/runs.json`, not by the package version.
 - Recorded runs: G3 validation, Scenario A/B benchmarks, T = 4 µs window, spectroscopy,
   model-based pipeline, ablations, convergence diagnostic, test-suite record.
 - IEEE conference-format paper (≤ 6 pages; four Columbia authors) and separate supplementary appendix, generated from recorded runs; claims ledger (`report/evidence_map.csv`).
-- Independent red-team review (`docs/REVIEW_FINDINGS.md`) and citation audit.
+- Independent red-team review (`docs/archive/REVIEW_FINDINGS.md`) and citation audit.
 - SDK-free QUA schedule adapter (not hardware tested) and hardware protocol.
 - Website (online paper) rendered from the `report/` LaTeX sources at build time and redeployed by GitHub Pages on every push to `main`; CI and release workflows; issue/PR templates; Dependabot.
 
