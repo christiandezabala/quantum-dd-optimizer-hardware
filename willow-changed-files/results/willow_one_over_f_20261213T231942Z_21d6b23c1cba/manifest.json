@@ -1,0 +1,231 @@
+{
+  "artifacts": {
+    "payload.json": "a129debee26b30a96408a754f68cc60e7f91f25737935bf02df4c801c24c1814"
+  },
+  "command": [
+    "scripts/run_willow.py",
+    "--exp",
+    "one_over_f",
+    "--workers",
+    "2"
+  ],
+  "command_str": "scripts/run_willow.py --exp one_over_f --workers 2",
+  "config": {
+    "calibration": {
+      "A": 28670655747.814632,
+      "chi_target": 0.6911764705882353,
+      "cpmg_spacing_assumed": 1e-06,
+      "rule": "1/f only (alpha=1, 2pi*1 Hz .. 2pi*200 MHz): exp(-T2/(2 T1) - chi_CPMG/2) = e^-1 at T = T2_CPMG = 89 us for CPMG with 1 us pulse spacing (n = 89, instantaneous pulses)"
+    },
+    "description": "Willow-referenced tunable-transmon data qubit idling during a neighbouring ancilla readout. Reference numbers from Google Quantum AI, Nature 638, 920 (2025) / arXiv:2408.13687 (mean T1 = 68 us, mean T2,CPMG = 89 us, 25 ns XY rotations on the 105-qubit processor, 500 ns readout + 160 ns reset). Everything else (1/f shape and cutoffs, CPMG spacing used for calibration, ZZ, readout crosstalk, control errors) is a SYNTHETIC ASSUMPTION, not a measurement of any device.",
+    "measurement_defaults": {
+      "T1_anc": 6.8e-05,
+      "chi": 1884955.5921538759,
+      "kappa": 31415926.535897933,
+      "nbar_ratio_e": 1.0
+    },
+    "noise": {
+      "T1": 6.8e-05,
+      "components": [
+        {
+          "kind": "one_over_f",
+          "omega_high": 1256637061.4359171,
+          "omega_low": 6.283185307179586,
+          "params": {
+            "A": 28670655747.814632,
+            "alpha": 1.0
+          }
+        }
+      ],
+      "detuning": {
+        "kind": "none"
+      }
+    },
+    "optimize_at": {
+      "n": [
+        4,
+        8
+      ],
+      "zz": [
+        [
+          300000.0,
+          "1",
+          "on"
+        ],
+        [
+          300000.0,
+          "+",
+          "on"
+        ],
+        [
+          1000000.0,
+          "1",
+          "on"
+        ],
+        [
+          1000000.0,
+          "+",
+          "on"
+        ]
+      ]
+    },
+    "optimizer": {
+      "max_evals": 800,
+      "mode": "both",
+      "sigma0": 0.3
+    },
+    "overrides": {
+      "exp": "one_over_f",
+      "max_evals": 800
+    },
+    "produced_by": "hand-written; 1/f amplitude from python scripts/run_willow.py calibrate",
+    "reference_device": {
+      "T1": 6.8e-05,
+      "T2_CPMG": 8.9e-05,
+      "readout_ns": 500,
+      "reset_ns": 160,
+      "source": "arXiv:2408.13687 (Willow QEC paper) and its supplement; values as quoted, not re-measured",
+      "xy_gate_ns": 25
+    },
+    "seeds": {
+      "bootstrap": 5003,
+      "n_traj_test": 1024,
+      "n_traj_train": 256,
+      "optimizer": [
+        1
+      ],
+      "test": [
+        9001,
+        9002,
+        9003
+      ],
+      "train": [
+        101
+      ]
+    },
+    "simulation": {
+      "control_errors": {
+        "amp_rel_bias": 0.0,
+        "amp_rel_std": 0.005,
+        "detuning_offset": 0.0,
+        "phase_std": 0.0
+      },
+      "include_T1": true,
+      "noise_dt": 1e-09,
+      "pulse_steps": 8
+    },
+    "sweeps": {
+      "ancilla_states": [
+        "0",
+        "1",
+        "+"
+      ],
+      "gamma_m": [
+        0.0,
+        10000.0,
+        30000.0,
+        100000.0,
+        300000.0,
+        1000000.0
+      ],
+      "mid_tau_ns": [
+        0,
+        100,
+        200,
+        300,
+        400,
+        500,
+        600,
+        700,
+        800,
+        1000
+      ],
+      "mit": {
+        "off": {
+          "gamma_mit_down": 0.0,
+          "gamma_mit_up": 0.0
+        },
+        "on": {
+          "gamma_mit_down": 500000.0,
+          "gamma_mit_up": 49999.99999999999
+        }
+      },
+      "one_over_f_scale": [
+        0.1,
+        0.3,
+        1.0,
+        3.0,
+        10.0,
+        30.0
+      ],
+      "zz_hz": [
+        0,
+        30000.0,
+        100000.0,
+        300000.0,
+        1000000.0
+      ]
+    },
+    "window": {
+      "T": 7e-07,
+      "T_old": 2e-06,
+      "dt_grid": 4e-09,
+      "guard": 4e-09,
+      "n_values": [
+        4,
+        8,
+        16
+      ],
+      "note": "0.7 us ~ 500 ns readout + 160 ns reset (Willow). 24 ns = nearest multiple of the assumed 4 ns controller tick to Willow's 25 ns XY rotation.",
+      "width": 2.4e-08
+    }
+  },
+  "config_hash": "21d6b23c1cba04e9889d2555d244e63ee51ecb32451c6e9c806268cd31e65837",
+  "cpu_count": 2,
+  "created_utc": "2026-12-13T23:19:42.796013Z",
+  "ddopt_version": "0.1.1",
+  "extra": {
+    "git_at_start": {
+      "dirty": false,
+      "sha": "2cfb86090dad2e56ac2e6284173fd87ffadfb06b"
+    }
+  },
+  "git": {
+    "dirty": false,
+    "sha": "2cfb86090dad2e56ac2e6284173fd87ffadfb06b"
+  },
+  "manifest_schema_version": "0.1",
+  "packages": {
+    "cma": "4.5.0",
+    "matplotlib": "3.11.2",
+    "numpy": "2.5.3",
+    "scipy": "1.18.1"
+  },
+  "platform": {
+    "machine": "x86_64",
+    "platform": "Linux-6.18.44-fc-v1607-x86_64-with-glibc2.39",
+    "release": "6.18.44-fc-v1607",
+    "system": "Linux"
+  },
+  "python": {
+    "implementation": "CPython",
+    "version": "3.13.18"
+  },
+  "run_id": "willow_one_over_f_20261213T231942Z_21d6b23c1cba",
+  "seeds": {
+    "bootstrap": 5003,
+    "n_traj_test": 1024,
+    "n_traj_train": 256,
+    "optimizer": [
+      1
+    ],
+    "test": [
+      9001,
+      9002,
+      9003
+    ],
+    "train": [
+      101
+    ]
+  }
+}

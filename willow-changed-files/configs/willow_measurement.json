@@ -1,0 +1,174 @@
+{
+  "description": "Willow-referenced tunable-transmon data qubit idling during a neighbouring ancilla readout. Reference numbers from Google Quantum AI, Nature 638, 920 (2025) / arXiv:2408.13687 (mean T1 = 68 us, mean T2,CPMG = 89 us, 25 ns XY rotations on the 105-qubit processor, 500 ns readout + 160 ns reset). Everything else (1/f shape and cutoffs, CPMG spacing used for calibration, ZZ, readout crosstalk, control errors) is a SYNTHETIC ASSUMPTION, not a measurement of any device.",
+  "produced_by": "hand-written; 1/f amplitude from python scripts/run_willow.py calibrate",
+  "reference_device": {
+    "T1": 6.8e-05,
+    "T2_CPMG": 8.9e-05,
+    "xy_gate_ns": 25,
+    "readout_ns": 500,
+    "reset_ns": 160,
+    "source": "arXiv:2408.13687 (Willow QEC paper) and its supplement; values as quoted, not re-measured"
+  },
+  "calibration": {
+    "rule": "1/f only (alpha=1, 2pi*1 Hz .. 2pi*200 MHz): exp(-T2/(2 T1) - chi_CPMG/2) = e^-1 at T = T2_CPMG = 89 us for CPMG with 1 us pulse spacing (n = 89, instantaneous pulses)",
+    "cpmg_spacing_assumed": 1e-06,
+    "chi_target": 0.6911764705882353,
+    "A": 28670655747.814632
+  },
+  "window": {
+    "T": 7e-07,
+    "T_old": 2e-06,
+    "width": 2.4e-08,
+    "guard": 4e-09,
+    "dt_grid": 4e-09,
+    "n_values": [
+      4,
+      8,
+      16
+    ],
+    "note": "0.7 us ~ 500 ns readout + 160 ns reset (Willow). 24 ns = nearest multiple of the assumed 4 ns controller tick to Willow's 25 ns XY rotation."
+  },
+  "noise": {
+    "components": [
+      {
+        "kind": "one_over_f",
+        "params": {
+          "A": 28670655747.814632,
+          "alpha": 1.0
+        },
+        "omega_low": 6.283185307179586,
+        "omega_high": 1256637061.4359171
+      }
+    ],
+    "T1": 6.8e-05,
+    "detuning": {
+      "kind": "none"
+    }
+  },
+  "simulation": {
+    "noise_dt": 1e-09,
+    "pulse_steps": 8,
+    "include_T1": true,
+    "control_errors": {
+      "amp_rel_std": 0.005,
+      "amp_rel_bias": 0.0,
+      "phase_std": 0.0,
+      "detuning_offset": 0.0
+    }
+  },
+  "measurement_defaults": {
+    "chi": 1884955.5921538759,
+    "kappa": 31415926.535897933,
+    "T1_anc": 6.8e-05,
+    "nbar_ratio_e": 1.0
+  },
+  "sweeps": {
+    "one_over_f_scale": [
+      0.1,
+      0.3,
+      1.0,
+      3.0,
+      10.0,
+      30.0
+    ],
+    "zz_hz": [
+      0,
+      30000.0,
+      100000.0,
+      300000.0,
+      1000000.0
+    ],
+    "ancilla_states": [
+      "0",
+      "1",
+      "+"
+    ],
+    "mit": {
+      "off": {
+        "gamma_mit_up": 0.0,
+        "gamma_mit_down": 0.0
+      },
+      "on": {
+        "gamma_mit_up": 49999.99999999999,
+        "gamma_mit_down": 500000.0
+      }
+    },
+    "gamma_m": [
+      0.0,
+      10000.0,
+      30000.0,
+      100000.0,
+      300000.0,
+      1000000.0
+    ],
+    "mid_tau_ns": [
+      0,
+      100,
+      200,
+      300,
+      400,
+      500,
+      600,
+      700,
+      800,
+      1000
+    ],
+    "mid_tau_ns_long": [
+      200,
+      400,
+      700,
+      1000,
+      1500,
+      2000
+    ]
+  },
+  "optimize_at": {
+    "zz": [
+      [
+        300000.0,
+        "1",
+        "on"
+      ],
+      [
+        300000.0,
+        "+",
+        "on"
+      ],
+      [
+        1000000.0,
+        "1",
+        "on"
+      ],
+      [
+        1000000.0,
+        "+",
+        "on"
+      ]
+    ],
+    "n": [
+      4,
+      8
+    ]
+  },
+  "seeds": {
+    "train": [
+      101
+    ],
+    "optimizer": [
+      1
+    ],
+    "test": [
+      9001,
+      9002,
+      9003
+    ],
+    "n_traj_train": 256,
+    "n_traj_test": 1024,
+    "bootstrap": 5003
+  },
+  "optimizer": {
+    "sigma0": 0.3,
+    "max_evals": 800,
+    "mode": "both"
+  }
+}
