@@ -390,8 +390,8 @@ idle qubit back and forth, so that phase gathered before a flip is undone after 
 place the pulses by simple rules. They cannot undo $T_1$ decay or very fast noise, and every pulse adds its own small
 error. This raises the two questions at the centre of the project: \emph{can pulse timings and phases optimized against
 a model of a specific device's noise beat the fixed recipes, and by how much? And can that evaluation be turned into a
-standard hardware- and provider-agnostic procedure that tells the operator of any device whether, and how, its idle
-qubits can be better protected?}
+standard hardware- and provider-agnostic procedure that, starting from a device's measured noise, determines whether
+its idle qubits can be better protected and which sequence does so?}
 
 \paragraph{Approach} We treat the question as a measurement problem rather than an optimization problem alone. Whether
 an optimizer can help depends on how much decouplable error a device has left after the best standard sequence. We
