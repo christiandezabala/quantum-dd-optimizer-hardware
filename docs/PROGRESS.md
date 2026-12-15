@@ -130,3 +130,14 @@ Addresses `docs/archive/RELEASE_REVIEW.md` S1-S15 / N1-N9 and `docs/archive/EVID
   `docs/MID_EXPERIMENT_PROTOCOL.md` (the protocol QM ran) added; README rewritten for the final state.
 - Environment note: `tests/test_manuscript.py` previously failed here only because `texlive-publishers` (IEEEtran) was not
   installed; with it installed the manuscript builds.
+
+## 2026-12-14 (evening) Report rewrite for the broader project scope
+- `report/merged.tex` main paper rewritten in the structure of the October checkpoint: introduction, research questions
+  RQ1-RQ6, scope, related work, a general formulation of the DD problem (switching function, filter, frame correction,
+  metric, floor/headroom, non-additivity), methods, results in simulation, hardware measurements, Scenario C as the third
+  benchmark scenario, a section addressed to Quantum Machines (the re-created experiment, proposed program change,
+  predictions, pass/fail criterion) and a list of what we need from QM. Same numbers and runs; no new computation.
+- Wording: plain-language definitions; QM named as the institution in the hardware section (individual thanked in the
+  acknowledgements only); the project's own checkpoint documents are described as stages, not cited.
+  `Midterm2026` and `PreRead2026` removed from `report/refs.bib`.
+- Main paper 6 pages (limit 6) + 8-page supplement; `manuscript.py check` passes; tests 321 passed, 1 skipped.

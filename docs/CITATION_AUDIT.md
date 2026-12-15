@@ -282,4 +282,5 @@ BiercukDohertyUys2011 J. Phys. B locator), e.g. `https://api.crossref.org/works/
   authors only ("and others"); not re-checked against the publishers (UNCONFIRMED beyond QM's citation).
 - `Gambetta2006`: Phys. Rev. A 74, 042318 (2006), DOI 10.1103/PhysRevA.74.042318, arXiv:cond-mat/0602322; nine authors confirmed
   against arXiv and ADS on 2026-12-14. Cited for the Gamma_m = 8 chi^2 n / kappa relation.
-- `QMReport2026`, `PreRead2026`, `Midterm2026`: internal, non-public documents.
+- `QMReport2026`: QM's internal, non-public report on the 14 Dec 2026 runs. (The project's own checkpoint documents are no
+  longer cited as references; they are described in the text as stages of the project.)
