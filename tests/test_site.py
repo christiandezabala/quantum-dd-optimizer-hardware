@@ -322,8 +322,7 @@ def test_paper_json_schema(paper_json):
     assert paper_json["source"]["manuscript"] == "report/merged.tex" and "main" not in paper_json["source"]
     assert "appendix_intro_html" in paper_json
     labels = paper_json["labels"]
-    assert labels["paper"]["tab:claims"] == "I" and labels["paper"]["tab:dev"] == "II"
-    assert labels["paper"]["fig:stack"] == "1" and labels["paper"]["fig:phase"] == "2"
+    assert labels["paper"]["tab:dev"] == "I" and labels["paper"]["fig:stack"] == "1" and labels["paper"]["fig:phase"] == "2"
     assert all(v.startswith("S") for k, v in labels["appendix"].items() if k.startswith(("fig:", "tab:", "eq:")))
     assert not set(labels["paper"]) & set(labels["appendix"])
 
