@@ -465,5 +465,5 @@ def test_ci_permissions_and_concurrency():
 def test_build_script_checks_everything_the_contract_requires():
     sh = _code_lines(ROOT / "scripts" / "build_report.sh")
     for needle in ("make_evidence_map.py\" --check", " check\n", "check-log", " split ", " zip ",
-                   "report/merged.tex", "MAX_MAIN_PAGES=6", "unzip", "--clean"):
+                   "report/merged.tex", "MAX_MAIN_PAGES=10", "unzip", "--clean"):
         assert needle in sh, needle
