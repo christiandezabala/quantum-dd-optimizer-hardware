@@ -388,10 +388,10 @@ the idle qubit slightly wrong when the program resumes.
 Dynamical decoupling (DD) is the standard procedure for protecting such a qubit. A sequence of $\pi$ pulses flips the
 idle qubit back and forth, so that phase gathered before a flip is undone after it. Fixed recipes (CPMG, XY4, XY8, UDD)
 place the pulses by simple rules. They cannot undo $T_1$ decay or very fast noise, and every pulse adds its own small
-error. This raises the question at the centre of the project: \emph{can pulse timings and phases optimized against a
-model of a specific device's noise beat the fixed recipes, and by how much?} Behind it sits a broader one: \emph{can
-that evaluation be turned into a standard procedure, applicable across hardware platforms and providers, that tells the
-operator of any device whether, and how, the protection of its idle qubits can be improved?}
+error. This raises the two questions at the centre of the project: \emph{can pulse timings and phases optimized against
+a model of a specific device's noise beat the fixed recipes, and by how much? And can that evaluation be turned into a
+standard hardware- and provider-agnostic procedure that tells the operator of any device whether, and how, its idle
+qubits can be better protected?}
 
 \paragraph{Approach} We treat the question as a measurement problem rather than an optimization problem alone. Whether
 an optimizer can help depends on how much decouplable error a device has left after the best standard sequence. We
