@@ -338,23 +338,24 @@
 \makeatletter
 \newcommand{\linebreakand}{\end{@IEEEauthorhalign}\hfill\mbox{}\par\mbox{}\hfill\begin{@IEEEauthorhalign}}
 \makeatother
-\title{Model-Based Optimization of Dynamical Decoupling During Mid-Circuit Measurement:\\
+\title{Model-Based Optimization of Dynamical Decoupling During Mid-Circuit Qubit Measurement:\\
 Hardware-Calibrated Noise Models and Reproducible Baselines}
 \author{
-\IEEEauthorblockN{Christian De Zabala F.}
+\IEEEauthorblockN{\textbf{Christian De Zabala F.}}
 \IEEEauthorblockA{Department of Computer Science\\Department of Economics\\Columbia University\\cd3441@columbia.edu}
 \and
-\IEEEauthorblockN{Madeline Feldner}
+\IEEEauthorblockN{\textbf{Madeline Feldner}}
 \IEEEauthorblockA{Department of Computer Science\\Department of Statistics\\Columbia University\\mef2238@columbia.edu}
 \linebreakand
-\IEEEauthorblockN{Zarar Haider}
+\IEEEauthorblockN{\textbf{Zarar Haider}}
 \IEEEauthorblockA{Department of Computer Science\\Columbia University\\zh2555@columbia.edu}
 \and
-\IEEEauthorblockN{Udaya Vijay Anand}
+\IEEEauthorblockN{\textbf{Udaya Vijay Anand}}
 \IEEEauthorblockA{Department of Electrical Engineering\\Columbia University\\uv2125@columbia.edu}
 }
 \begin{document}
 \maketitle
+\thispagestyle{plain}\pagestyle{plain}
 \begin{abstract}
 Dynamic quantum circuits measure some qubits partway through a computation while others wait, and a waiting qubit
 loses coherence to random noise and to frequency shifts caused by the neighbouring measurement. Dynamical decoupling
@@ -384,11 +385,13 @@ pass the result to a classical controller, and continue. While one qubit is meas
 constant $T_1$, and the measurement of a nearby qubit can shift its frequency or scramble its phase. All of this leaves
 the idle qubit slightly wrong when the program resumes.
 
-Dynamical decoupling (DD) is the standard defence. A sequence of $\pi$ pulses flips the idle qubit back and forth, so
-that phase gathered before a flip is undone after it. Fixed recipes (CPMG, XY4, XY8, UDD) place the pulses by simple
-rules. They cannot undo $T_1$ decay or very fast noise, and every pulse adds its own small error. This raises the
-question at the centre of the project: \emph{can pulse timings and phases optimized against a model of a specific
-device's noise beat the fixed recipes, and by how much?}
+Dynamical decoupling (DD) is the standard procedure for protecting such a qubit. A sequence of $\pi$ pulses flips the
+idle qubit back and forth, so that phase gathered before a flip is undone after it. Fixed recipes (CPMG, XY4, XY8, UDD)
+place the pulses by simple rules. They cannot undo $T_1$ decay or very fast noise, and every pulse adds its own small
+error. This raises the question at the centre of the project: \emph{can pulse timings and phases optimized against a
+model of a specific device's noise beat the fixed recipes, and by how much?} Behind it sits a broader one: \emph{can
+that evaluation be turned into a standard procedure, applicable across hardware platforms and providers, that tells the
+operator of any device whether, and how, the protection of its idle qubits can be improved?}
 
 \paragraph{Approach} We treat the question as a measurement problem rather than an optimization problem alone. Whether
 an optimizer can help depends on how much decouplable error a device has left after the best standard sequence. We
@@ -397,8 +400,8 @@ therefore built a pipeline that applies to any platform whose noise can be chara
 no sequence can remove; (5)~benchmark optimized against standard sequences on held-out noise under rules fixed in advance;
 and (6)~translate the result into the next experiment. The fitted model is device specific; the pipeline is not.
 
-\paragraph{Project arc} We first ran the pipeline on assumed noise (Scenarios A and B). On the advice of Quantum Machines
-(QM), we then re-targeted it to a short idle window inside a neighbour's readout on a Willow-like device and designed a
+\paragraph{Project progression} We first ran the pipeline on assumed noise (Scenarios A and B). Through the guidance of
+Quantum Machines (QM), we then re-targeted it to a short idle window inside a neighbour's readout on a Willow-like device and designed a
 hardware experiment to measure the decisive quantity, the measurement-induced dephasing rate. QM ran that experiment on two
 transmon pairs and shared the data, code and analysis. This report integrates those measurements into the pipeline:
 we identify the errors the hardware actually shows, fit and back-test a model of them, re-run the benchmark on it
@@ -411,31 +414,54 @@ it is calibrated to hardware.
   \item[RQ2] Do noise models fitted to standard coherence measurements predict held-out measurements?
   \item[RQ3] Does optimizing pulse timings and phases beat strong standard DD under generic dephasing (Scenario~A)?
   \item[RQ4] Does any gain survive a known readout-like frequency shift when a frame correction is allowed (Scenario~B)?
-  \item[RQ5] Which errors does a neighbour's measurement impose on an idle qubit on hardware, and how large is each?
-  \item[RQ6] With the simulator calibrated to the measured errors, does the optimizer beat the standard sequences
+  \item[RQ5] With the simulator calibrated to the measured errors, does the optimizer beat the standard sequences
     (Scenario~C)?
-  \item[RQ7] How do the number and placement of pulses, and pulsed versus continuous decoupling, determine the idle
+  \item[RQ6] How do the number and placement of pulses, and pulsed versus continuous decoupling, determine the idle
     qubit's fidelity?
 \end{description}
 
-\paragraph{Scope} RQ1--RQ4 and RQ6 are answered in simulation. RQ5 uses QM's measurements; we designed the protocol and
-analysed the data but did not operate the hardware. RQ7 combines both. No optimized or newly proposed sequence
-has yet run on hardware. Scenarios, seeds, baselines and decision rules were fixed before each optimization run, every
+\paragraph{Scope} RQ1--RQ5 are answered in simulation, with RQ5 built on a noise model fitted to measurements that QM made
+on its hardware; we designed the protocol and analysed the data, and QM operated the devices. RQ6 draws on both. Scenarios, seeds, baselines and decision rules were fixed before each optimization run, every
 arm is scored on held-out noise, and a zero or negative result counts as a valid outcome.
 
 \section{Related work}
 \label{sec:related}
-Dynamical decoupling of open quantum systems was introduced by \citet{Viola1999}. \citet{Uhrig2007} derived optimized
-$\pi$-pulse timings, \citet{Cywinski2008} analysed how DD extends dephasing times in superconducting qubits, and
-\citet{Biercuk2009} studied optimized DD in a model quantum memory. Casting DD as filter design
-\citep{BiercukDohertyUys2011,GreenUysBiercuk2012} underlies our analytic checks, and DD has served as a noise
-spectrometer \citep{Bylander2011,Alvarez2011}. Robust sequences were studied by \citet{Souza2011} and surveyed on
-superconducting hardware by \citet{Ezzell2023}. Learning-based approaches tailor DD empirically on hardware
-\citep{Rahman2024,Tong2025}, including in dynamic circuits \citep{Tong2026}; we instead optimize against a noise model built
-from measurements, which needs no hardware calls during the search but depends on the model being right, hence the
-back-testing step. Measurement-induced dephasing and the readout ac-Stark shift follow \citet{Gambetta2006}, and
-resonator depletion pulses \citep{McClure2016,Bultink2016,Jerger2026} shorten the ring-down period that turns out to
-matter here.
+\paragraph{Foundations} Dynamical decoupling of open quantum systems was introduced by \citet{Viola1999};
+\citet{Uhrig2007} derived optimized $\pi$-pulse timings, \citet{Cywinski2008} analysed how DD extends dephasing times in
+superconducting qubits, and \citet{Biercuk2009} optimized DD in a model quantum memory. Casting DD as filter design
+\citep{BiercukDohertyUys2011,GreenUysBiercuk2012} underlies our analytic checks, and DD doubles as a noise spectrometer
+\citep{Bylander2011,Alvarez2011}, which is the role it plays in the first step of our pipeline. Robust sequences were
+studied by \citet{Souza2011} and surveyed on superconducting hardware by \citet{Ezzell2023}.
+
+\paragraph{DD as a compiler and control service} Several groups now treat DD as a step that software inserts
+automatically, given knowledge of the device. \citet{Tripathi2022} showed that DD on spectator qubits suppresses ZZ
+crosstalk on superconducting processors. ADAPT \citep{Das2021} is a software framework that estimates, per program and
+per qubit, whether DD helps before inserting it. IBM's context-aware compiler \citep{Seif2024} characterizes correlated
+coherent errors, ZZ among them, and suppresses them either with DD or by compensating the error elsewhere in the circuit,
+which is the same choice our frame correction makes. Q-CTRL's GraphDD \citep{Coote2025} computes an optimal circuit-wide DD
+embedding algebraically, without calibration overhead or numerical optimization, and is part of a commercial,
+hardware-agnostic error-suppression workflow that has been benchmarked across devices \citep{Mundada2023}. On the
+open-source side, Mitiq \citep{LaRose2022} offers DD alongside other error-mitigation methods across several
+programming front-ends. Learning-based methods tailor DD empirically on hardware \citep{Rahman2024,Tong2025}, including in
+dynamic circuits \citep{Tong2026}.
+
+\paragraph{Errors from mid-circuit measurement} Measurement-induced dephasing and the readout ac-Stark shift follow
+\citet{Gambetta2006}. \citet{Rudinger2022} characterized a mid-circuit measurement on a transmon by gate set tomography,
+and \citet{Hothem2025} introduced a benchmark for the errors mid-circuit measurements induce on neighbouring qubits,
+measured them on an IBM processor and quantified how much DD removes. On neutral atoms, \citet{Singh2023} kept data qubits
+under XY decoupling during the readout of spectator qubits and corrected correlated phase errors by feedforward, the atomic
+counterpart of the conditional correction discussed here. Resonator depletion pulses
+\citep{McClure2016,Bultink2016,Jerger2026} shorten the ring-down period that turns out to matter on QM's devices, and
+continuous driving (spin locking) both protects a qubit and measures the noise it sees during driven evolution
+\citep{Yan2013}.
+
+\paragraph{Where this work fits} Compiler and commercial approaches decide \emph{where} to place standard or algebraically
+derived sequences across a circuit, and learning approaches search for sequences directly on hardware; measurement
+characterization quantifies \emph{how much} a readout disturbs its neighbours. To our knowledge, none combines a physical
+model of the readout's effect on an idle neighbour, back-tested against hardware data, with a computation of how much room
+any sequence has left and a pre-registered test of whether optimization fills it. That combination is what our pipeline
+provides, and it is designed to sit beside these tools, for example as a calibration step in a control-stack framework such
+as QM's open-source QUAlibrate \citep{QUAlibrate2025}, rather than to replace them.
 
 \section{The dynamical decoupling problem}
 \label{sec:model}
@@ -444,10 +470,10 @@ may be measured. We use $\hbar=1$, time in s and angular frequency in rad/s. In 
 \begin{equation}
 H(t)=\tfrac12\delta(t)\sigma_z+\tfrac12\Omega(t)\left[\cos\varphi(t)\sigma_x+\sin\varphi(t)\sigma_y\right],
 \end{equation}
-where $\delta(t)$ collects every frequency shift of D and $\Omega,\varphi$ describe the control pulses. The shift has three
-kinds of part: \emph{random} noise (slow drift and faster fluctuations), \emph{deterministic} shifts that repeat on every
-run (for example a Stark shift from a neighbour's readout tone), and shifts that depend on another qubit's state (ZZ
-coupling to A). D also relaxes ($T_1$), and every pulse carries a small error.
+where $\delta(t)$ collects every frequency shift of D and $\Omega,\varphi$ describe the control pulses. This shift
+combines three kinds of contribution: \emph{random} noise (slow drift and faster fluctuations), \emph{deterministic}
+shifts that repeat on every run (for example a Stark shift from a neighbour's readout tone), and shifts that depend on
+another qubit's state (ZZ coupling to A). D also relaxes ($T_1$), and every pulse carries a small error.
 
 \paragraph{What DD does} Between ideal $\pi$ pulses D gathers phase $\phi=\int_0^Ty(t)\delta(t)\,dt$, where the
 \emph{switching function} $y(t)=\pm1$ changes sign at each pulse; choosing pulse times chooses $y$. For random noise with
@@ -561,10 +587,11 @@ move D's frequency. On chip~1 the shifts are small and DD cancels them. On chip~
 resonator fills over about $2\,\mu$s, and D gains $-3.1$\,rad of phase in Ramsey at $\tau=4.4\,\mu$s; DD leaves $-2.0$ (E), $-1.0$
 (XY4) and $-1.1$\,rad (CPMG-8) because the shift changes during the window. At $1.2\,a_{\rm cal}$ on chip~2, D's contrast drops
 to 0.52--0.56 in every sequence, a reproducible threshold effect of unknown origin. With A in $|{+}\rangle$, D loses far more
-contrast than with A in a basis state. These observations redirect Part~II from the error the experiment was designed to
+contrast than with A in a basis state: on chip~2 at $\tau=4.4\,\mu$s the relative contrast of the four sequences falls to
+$C_{\rm rel}=0.28$--0.59. These observations redirect Part~II from the error the experiment was designed to
 measure to the errors it actually revealed.
 
-\section{Identifying and fitting the hardware errors (RQ5)}
+\section{Identifying and fitting the hardware errors}
 \label{sec:fit}
 \paragraph{Readout Stark shift: fit and back-test} We describe A's resonator as a driven linear cavity whose photon number
 rings up during the tone and rings down afterwards, with QM's linewidth and detunings, and take D's frequency shift to be
@@ -581,7 +608,7 @@ phase (Fig.~\ref{fig:phase}, left). On chip~1 every phase is within $\approx0.04
 \includegraphics[width=0.49\linewidth]{fig_feedforward.pdf}
 \caption{Left: back-test of the fitted readout model. QM's measured phase on D (dots) and the model (lines), fitted on
 Ramsey only; echo, XY4 and CPMG-8 are predictions. Right: with A in $|{+}\rangle$, D's contrast without correction (light),
-with a virtual-$Z$ chosen from A's measured outcome (dark), and with the tone off (bars), from QM's single shots.}
+with a virtual-$Z$ chosen from A's measured outcome (dark), and with the tone off (black ticks), from QM's single shots.}
 \label{fig:phase}
 \end{figure*}
 
@@ -591,8 +618,10 @@ this reproduces how D's contrast loss with the tone off depends on $\tau$ and on
 $\tau$, XY4 and CPMG-8 stay flat), with the level 0.08 high (0.82 predicted, 0.73 measured).
 
 \paragraph{Ancilla in superposition} With A in $|{+}\rangle$ the two measurement outcomes leave D with different phases. Sorting
-QM's single shots by A's outcome, D's contrast on chip~2 at $\tau=4.4\,\mu$s rises from 0.21--0.46 to 0.70--0.74 when each outcome
-receives its own correction (Fig.~\ref{fig:phase}, right). On chip~1 the outcome-dependent phase equals the ZZ phase gathered
+QM's single shots by A's outcome separates the two. On chip~2 at $\tau=4.4\,\mu$s, D's readout-corrected fringe contrast without
+any correction ranges from 0.21 (echo) to 0.46 (CPMG-8), against 0.72--0.85 for the same sequences with the tone off. When each
+outcome receives its own correction, the contrast recovers to 0.70--0.74 (Fig.~\ref{fig:phase}, right), most of the way back to
+the tone-off level. On chip~1 the outcome-dependent phase equals the ZZ phase gathered
 during the unprotected ring-down, $\zeta t_{\rm dep}=0.44$\,rad. The complete noise model, assembled without these runs,
 predicts them within \ValConeT\,rad (chip~1) and \ValCtwoT\,rad (chip~2), the second independent back-test.
 
@@ -612,14 +641,7 @@ A's misassignment & 2--4\% / 7--15\% & limits feedforward, not DD\\
 \bottomrule\end{tabular}
 \end{table}
 
-\paragraph{Answer to RQ5} The neighbour's readout affects the idle qubit mainly through a \emph{coherent} phase that depends
-on A's state (Table~\ref{tab:sources}), not through random dephasing, and most of that phase is gathered during the
-ring-down wait, when the protocol, like most mid-circuit measurement schedules, applies no pulses to D. Compared with
-Scenarios A and B, the new noise model adds three ingredients that were not simulated before: a time-varying Stark
-shift tied to the resonator's dynamics, ZZ phase made random by the ancilla's relaxation, and a dependence on the
-measurement outcome.
-
-\section{Benchmark on the hardware-calibrated model: Scenario~C (RQ6)}
+\section{Benchmark on the hardware-calibrated model: Scenario~C (RQ5)}
 \label{sec:scenc}
 \paragraph{Set-up} Scenario~C repeats the benchmark of Part~I with the back-tested model. D is simulated from the start of
 A's readout tone to the end of the ring-down at A's standard readout length and $a_{\rm cal}$: a $1.4\,\mu$s window on chip~1 and
@@ -713,7 +735,7 @@ $\pi$-pulse error $r_p$ & 1.56 & 0.79 & 0.79 & 5.48 & 11.7 & 11.7\\
 % <<< END GENERATED report/generated/scenc_budget.tex
 \end{table*}
 
-\section{Pulse number, placement, and pulsed versus continuous decoupling (RQ7)}
+\section{Pulse number, placement, and pulsed versus continuous decoupling (RQ6)}
 \label{sec:pulses}
 \paragraph{Number of pulses} Under the measured errors the number of pulses is the strongest single lever
 (Table~\ref{tab:scenc_pulses}). On chip~2, uniform spacing over the window falls from $220\times10^{-3}$ at two pulses to
@@ -773,13 +795,15 @@ the same settings, sequences, pulse positions, calibration runs, eight phases an
 conditioned on A's state, and A's single-shot readout signal. The simulated records are analysed with QM's own analysis
 code, unmodified, so predicted and measured quantities are computed identically. On chip~2 the re-created experiment
 matches QM's measured phases with an RMS error of $\TwinGridTwoTheta$\,rad (predicting no phase misses by
-$\TwinGridTwoZero$\,rad); with A in $|{+}\rangle$ it overestimates D's contrast by about 0.15 (Table~\ref{tab:twin_val} in the supplement).
+$\TwinGridTwoZero$\,rad); with A in $|{+}\rangle$ it reproduces the relative contrast of the Ramsey and echo sequences within 0.08 but overestimates
+that of XY4 and CPMG-8 by 0.16--0.20 (Table~\ref{tab:twin_val} in the supplement).
 
 \paragraph{Proposed modification} The protocol change requires three additional sequences (\texttt{XY4w}, \texttt{XY8w},
 \texttt{CPMG8w}) whose pulses span the tone \emph{and} the ring-down, and an option for an explicit (optimized) schedule.
 With QM's pulse widths and 1\,ns pulse placement these sequences fit at every tone length QM ran, and the existing sequences
 are unchanged. Table~\ref{tab:twin_pred} gives the predicted outcome: on chip~2 the whole-window sequences hold D at its
-tone-off contrast, against about 0.72--0.75 for the sequences as run.
+tone-off contrast ($C_{\rm rel}\approx1$), against a predicted $C_{\rm rel}$ of 0.72--0.75 for XY4 and CPMG-8 as run (measured:
+0.55--0.59).
 
 \paragraph{Acceptance criterion} Because the re-creation is optimistic about contrast, the criterion includes a margin: the
 prediction is confirmed if a whole-window sequence's contrast at $a_{\rm cal}$ exceeds that of as-run XY4 by at least 0.2 and its
@@ -819,10 +843,16 @@ Chip, $\tau$ & Arm & Pulses & $C(0)$ & $C(a_{\rm cal})$ & $C_{\rm rel}$ & $C_{\r
 
 \section{Proposed next steps}
 \label{sec:next}
+The results above come from one hardware measurement session run by QM, a validated model of it, and simulation. The steps
+below were outside the scope of this project: each needs scheduled and sustained access to QM's devices, and continuous
+decoupling additionally needs a drive calibration that only QM's team can perform on its hardware. They are listed in the
+order in which they would build on each other.
+
 \paragraph{Hardware test of whole-window decoupling} One run of the modified program on chip~2, with A in $|0\rangle$, $|1\rangle$ and
 $|{+}\rangle$, the tone off and at $a_{\rm cal}$, $\tau=2048$ and 4416\,ns, the as-run XY4 and CPMG-8 beside \texttt{XY4w},
 \texttt{XY8w}, \texttt{CPMG8w} and the optimized schedule, at 2000 shots, evaluated against the criterion of
-Sec.~\ref{sec:twin}; a matching run on chip~1 as the control. The longest new waveform is 10\,016 samples, against 4\,416 in the
+Sec.~\ref{sec:twin}; a matching run on chip~1 as the control. Three to four times more shots at $a_{\rm cal}$ would also tighten
+the bound on $\Gamma_m$, the largest uncertainty in chip~2's absolute numbers. The longest new waveform is 10\,016 samples, against 4\,416 in the
 original program, which should be checked against the controller's waveform memory.
 
 \paragraph{Real-time conditional frame correction} Feedforward can be tested directly rather than by sorting shots after
@@ -836,30 +866,42 @@ sequences against whole-window DD without feedforward.
 so that A's single-shot outcomes are labelled by calibration rather than inferred from the shape of the signal, and so that
 the outcome-dependent phase can be calibrated for the conditional correction above.
 
-\paragraph{Tighter measurement-induced dephasing bound} Three to four times more shots at $a_{\rm cal}$ and the longest $\tau$ on
-chip~2 would bring the $\Gamma_m$ bound below $10^4\,$s$^{-1}$. At its current bound it would add about 0.045 to every chip-2 arm,
-the largest uncertainty in the absolute numbers, though it does not change any ranking.
-
 \paragraph{Origin of the threshold loss} A three-state readout of A at $1.2\,a_{\rm cal}$ would test whether the contrast loss above
 $a_{\rm cal}$ is A leaving its qubit subspace; until then the operating point should stay at or below $a_{\rm cal}$.
 
-\paragraph{Continuous decoupling} The same comparison with a continuous drive on D during the ring-down, against
-whole-window pulsed DD, would answer the open part of RQ7. On our side this requires extending the simulator to a
-continuous drive and re-running Scenario~C.
+\paragraph{Continuous decoupling} The natural extension of whole-window decoupling is to replace the pulses during the
+ring-down by a continuous drive on D. The experiment keeps QM's program and analysis and changes only D's waveform during
+$t_{\rm dep}$: a resonant drive whose Rabi frequency is well above the bandwidth of the ring-down shift (on chip~2 the
+resonator empties on a microsecond scale, so a drive in the low-megahertz range suffices) while staying clear of A's and
+the resonator's frequencies, with a phase-alternating (rotary) pattern to cancel the drive's own amplitude error. It is
+compared with \texttt{XY8w} at equal window length on the same observables, $C_{\rm rel}$ and $\Delta\theta$ with A in $|0\rangle$,
+$|1\rangle$ and $|{+}\rangle$, and with a deliberate $\pm100$\,ns shift of the tone to test the expected lower sensitivity to timing. The
+same drive, held for varying times, measures the noise D sees while driven \citep{Yan2013}, which would add a
+driven-evolution measurement to the first step of the pipeline. On our side, the finite-pulse simulator already propagates
+drive segments of any length, amplitude and phase with the frequency shift acting during the drive, so a rotary drive can be
+represented as contiguous segments and added to Scenario~C and to the re-created experiment as one more arm, giving a
+prediction and an acceptance criterion before the hardware run, as for the pulsed sequences.
 
-\paragraph{Other platforms} The pipeline transfers to any device whose idle-qubit noise during mid-circuit measurement can
-be characterized, including Willow-class and other superconducting processors: only the fitted noise model changes.
-The decision procedure (floor and headroom first, back-tested model, pre-registered benchmark) and the baselines are
-reusable as they stand.
+\paragraph{Toward a cross-platform procedure} The pipeline uses only quantities that any provider with mid-circuit
+measurement already calibrates or can measure in one short experiment: $T_1$, $T_2^*$ and $T_{2E}$ of the idle qubit, its pulse
+error, the readout length and ring-down time, a Ramsey scan of the idle qubit against the neighbour's tone length (from
+which the readout model is fitted), the ZZ map and the controller's timing grid. From these it returns, for each idle
+window, the noise floor, the headroom left by the best standard sequence, a recommended pulse count, placement and frame
+correction, the predicted gain with its uncertainty, and an acceptance test for hardware. Only the fitted model changes from
+one device to the next; the decision procedure and baselines are reused unchanged. This makes the procedure a candidate
+for a calibration step that runs alongside a provider's existing calibration graph \citep{QUAlibrate2025} or ahead of a
+compiler's DD pass \citep{Seif2024,Coote2025}, deciding where optimization is worth its cost. Turning it into such a tool
+requires three further results: the hardware confirmation above; a second platform, such as an IBM processor with dynamic
+circuits or a Willow-class device, fitted and back-tested with the same code; and repeated runs on one device to show that
+the recommendation stays valid as the device drifts between calibrations.
 
 \section{Discussion and conclusion}
 \label{sec:discussion}
 \paragraph{Answers} RQ1, RQ2: the simulator and the fitting pipeline are internally consistent and predictive. RQ3, RQ4: under
 assumed noise, optimized DD does not beat good standard sequences once frame correction is allowed, because those sequences
-already sit near the floor. RQ5: on hardware, a neighbour's readout mainly adds a coherent, ancilla-dependent phase, most of
-it during the unprotected ring-down; measurement-induced dephasing is below resolution. RQ6: under the hardware-calibrated
-model, optimized DD still fails the pre-registered test against the best standard sequence; because coherent phases
-interfere rather than add, the gain comes instead from removing the ring-down phase by extending DD through it. RQ7: the
+already sit near the floor. RQ5: under the hardware-calibrated model, in which a neighbour's readout mainly adds a coherent,
+ancilla-dependent phase gathered during the unprotected ring-down, optimized DD still fails the pre-registered test against the best standard sequence; because coherent phases
+interfere rather than add, the gain comes instead from removing the ring-down phase by extending DD through it. RQ6: the
 number of pulses is the strongest lever and its optimum is set by the pulse error; placement
 matters when pulses are few; continuous decoupling is untested.
 
@@ -870,16 +912,24 @@ and in doing so identified an error that common mid-circuit measurement schedule
 protocol change predicted to remove most of it. Where pulses are scarce or costly, model-based optimization of their
 placement remains valuable, with up to a twofold gain at two pulses.
 
-\paragraph{Limitations} Scenario~C and the re-created experiment are simulations; no optimized or whole-window sequence has run
-on hardware, so the hardware supports ``no headroom observed'' rather than ``optimization lost on hardware''. The data cover
+\paragraph{Toward a standard procedure} The project set out to ask whether optimization helps; it ends with a procedure that
+answers that question for a given device from data the device's operator already has, together with one short experiment.
+It has been carried end to end on two transmon pairs and on published Willow-like parameters, and it produced a concrete,
+testable recommendation for the provider. Making it a dependable cross-platform tool still requires the hardware
+confirmation, a second platform and evidence of stability over time described in Sec.~\ref{sec:next}.
+
+\paragraph{Limitations} The Scenario~C results and the re-created experiment are predictions from a model back-tested on
+hardware data; their hardware test is the first of the proposed next steps, and until then the hardware result is ``no
+headroom observed'' for optimized DD. The data cover
 one pair per chip and one day of calibration. The resonator model is linear; the threshold loss, leakage and heating are not
 modelled; pulse error is treated as random. Further details are in the supplement.
 
 \section*{Acknowledgements and author contributions}
 We thank Gilad Sivan and Quantum Machines for running the hardware experiment and sharing data, code and analysis, and for
-the guidance that pointed the project toward mid-circuit measurement and continuous decoupling. Christian De Zabala F.,
-Madeline Feldner, Zarar Haider and Udaya Vijay Anand contributed equally to this project, including its research,
-implementation, evaluation and report preparation.
+the guidance that pointed the project toward mid-circuit measurement and continuous decoupling. Christian De Zabala F. and
+Madeline Feldner contributed equally to the design and execution of the experiments, the analysis and the preparation of
+this report. Zarar Haider and Udaya Vijay Anand contributed to the research throughout the project and provided valuable
+support to the experimentation and evaluation.
 
 {\raggedright\footnotesize\noindent\textbf{Code, data and supplement:}
 \url{https://github.com/christiandezabala/quantum-dd-optimizer-hardware}.\par}
@@ -1328,17 +1378,15 @@ is worse than the selected baseline (ratio 0.92 [0.90, 0.94]). Crosstalk photon 
 off the floor (Fig.~\ref{fig:willowmid}); more pulses help most ($n=16$: $4.56\times10^{-3}$ at $\Gamma_m=10^5\,$s$^{-1}$),
 and CMA-ES beats the canonical sequence at equal $n$ only at the strongest setting, $\Gamma_m=10^6\,$s$^{-1}$ (ratios 1.10
 [1.02, 1.18] at $n=4$ and 1.03 [1.01, 1.06] at $n=8$). These two cells are exploratory (one training run, 12 optimized
-cells inspected). Repeating every sweep in the original $2\,\mu$s window gives the same picture with larger errors and no significant CMA-ES gain anywhere (largest ratio 1.03 [0.98, 1.09]; \repopath{results/willow\_mid\_T2us\_20261213T234406Z\_0ccc03a07ee7}). Whether hardware is in that regime was the purpose of the measurement-induced dephasing experiment
-(\repopath{docs/MID\_EXPERIMENT\_PROTOCOL.md}); QM ran it on 14 Dec 2026 and found it is not (Sec.~\ref{sec:hw}). Runs: \repopath{results/willow\_window\_20261213T231917Z\_5768392eae1b},
-\repopath{results/willow\_one\_over\_f\_20261213T231942Z\_21d6b23c1cba}, \repopath{results/willow\_zz\_20261213T232105Z\_eca01d94755e},
-\repopath{results/willow\_mid\_20261213T232009Z\_926e3a8cfa5d}, \repopath{results/willow\_mid\_hw\_20261213T232155Z\_fe0c9bddda45}
-(the prediction table sent to QM) and their $2\,\mu$s counterparts \repopath{results/willow\_*\_T2us\_*}.
+cells inspected). Repeating every sweep in the original $2\,\mu$s window gives the same picture with larger errors and no significant CMA-ES gain anywhere (largest ratio 1.03 [0.98, 1.09]). Whether hardware is in that regime was the purpose of the measurement-induced dephasing experiment
+(\repopath{docs/MID\_EXPERIMENT\_PROTOCOL.md}); QM ran it on 14 Dec 2026 and found it is not (Sec.~\ref{sec:hw}). Run
+identifiers are listed in \repopath{docs/WILLOW\_MEASUREMENT\_WINDOW.md}.
 
 \section{Limitations, code status and provenance}
 \label{supp:limits}
 \begin{itemize}
-\item Scenario~C and the emulation are simulations. QM's runs contain no optimized or whole-window arm, so the hardware
-supports ``no headroom observed'', not ``optimized DD lost on hardware''.
+\item Scenario~C and the re-created experiment are predictions from a model back-tested on QM's data; the hardware session
+contained the as-run sequences only, so the hardware result for optimized DD is ``no headroom observed''.
 \item One pair per chip and one day of calibration; chip~1's phases are at the noise level.
 \item The resonator is linear and D's shift is proportional to A's photon number; the $1.2\,a_{\rm cal}$ threshold loss, leakage and
 heating are not modelled. Pulse error is incoherent with the RB error as an upper bound.
@@ -1348,10 +1396,8 @@ not shown.
 \item The Willow re-target is exploratory (one training run, not pre-registered) and models a Willow-like device, not QM's
 fixed-frequency chips.
 \end{itemize}
-The Willow re-target is in \repopath{src/ddopt/measurement.py}, \repopath{scripts/run\_willow.py} and nine
-\repopath{results/willow\_*} runs. Hardware data, QM's code and our analysis are in \repopath{hardware/}; Scenario~C in \repopath{src/ddopt/scenario\_c.py},
-\repopath{configs/scenario\_c\_chip*.json} and \repopath{scripts/run\_scenario\_c.py}; the emulation in
-\repopath{src/ddopt/mid\_twin.py} and \repopath{scripts/run\_mid\_twin.py}; tables and figures from
-\repopath{scripts/make\_final\_artifacts.py}. Scenario A/B runs: {\raggedright\footnotesize \GenRunIDs.\par}
+Run identifiers for every table are listed in \repopath{report/runs.json} (Scenarios A and B) and
+\repopath{report/runs\_final.json} (hardware analysis, Scenario~C, re-created experiment); the repository README maps each part
+of the report to its code.
 
 \end{document}

@@ -284,3 +284,11 @@ BiercukDohertyUys2011 J. Phys. B locator), e.g. `https://api.crossref.org/works/
   against arXiv and ADS on 2026-12-14. Cited for the Gamma_m = 8 chi^2 n / kappa relation.
 - `QMReport2026`: QM's internal, non-public report on the 14 Dec 2026 runs. (The project's own checkpoint documents are no
   longer cited as references; they are described in the text as stages of the project.)
+
+## 2026-12-15 related-work additions (final report)
+Checked against arXiv / publisher or indexing pages on 2026-12-15: `Tripathi2022` (PR Applied 18, 024068; arXiv:2108.04530; first
+author only), `Das2021` (ADAPT, MICRO '21, DOI 10.1145/3466752.3480059), `Seif2024` (arXiv:2403.06852, eight authors, IBM),
+`Coote2025` (GraphDD, PRX Quantum 6, 010332), `Mundada2023` (Q-CTRL Fire Opal, PR Applied 20, 024034), `LaRose2022` (Mitiq,
+Quantum 6, 774; first author only), `Rudinger2022` (PR Applied 17, 014014), `Hothem2025` (Nat. Commun. 16, DOI
+10.1038/s41467-025-60923-x; article number not recorded), `Singh2023` (Science 380, 1265-1269), `Yan2013` (Nat. Commun. 4, 2337),
+`QUAlibrate2025` (QM open-source framework, release announced 19 May 2025; cited by repository URL).

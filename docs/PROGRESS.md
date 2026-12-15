@@ -159,3 +159,19 @@ Addresses `docs/archive/RELEASE_REVIEW.md` S1-S15 / N1-N9 and `docs/archive/EVID
   corrections are now part of the Scenario C results and the discussion (RQs renumbered: Scenario C = RQ6, pulse
   number/placement/continuous = RQ7). Continuous-decoupling paragraph opens with "only pulsed decoupling was applied".
   `QMReport2026` reduced to author, title, "Internal report", year.
+
+## 2026-12-15 Final report revisions (owner review)
+- Title adds "Qubit" ("During Mid-Circuit Qubit Measurement"); author names bold; page numbers bottom-centre on every page.
+- Introduction: "standard procedure" wording; broader question of a cross-platform procedure; "Project progression".
+- RQ5 (which errors the readout imposes) removed with its answer paragraph; RQs renumbered (Scenario C = RQ5, pulses = RQ6).
+  Scope no longer carries the "not yet on hardware" sentence; that point now sits in Proposed next steps with the reason
+  (needs scheduled, sustained access to QM's devices and QM-side drive calibration).
+- Related work rewritten (foundations; DD as a compiler/control service: Tripathi2022, Das2021, Seif2024, Coote2025,
+  Mundada2023, LaRose2022; mid-circuit measurement errors: Rudinger2022, Hothem2025, Singh2023, Yan2013; positioning
+  vs QUAlibrate2025). Metadata checks in docs/CITATION_AUDIT.md.
+- Sec. VII.c: chip-2 A-in-|+> contrasts verified against hardware/results/plus_postselect.json (no-correction 0.21-0.46,
+  tone off 0.72-0.85, feedforward 0.70-0.74) and labelled as readout-corrected absolute contrast; Fig. 1 caption fixed
+  (tone-off values are black ticks, not bars); Sec. VI adds the relative contrast 0.28-0.59; re-creation section states the
+  per-sequence overestimate (Ramsey/echo within 0.08, XY4/CPMG-8 by 0.16-0.20) instead of "about 0.15".
+- Next steps: Gamma_m item folded into the hardware test; continuous decoupling and cross-platform procedure expanded;
+  short "Toward a standard procedure" paragraph in the conclusion. Supplement repository pointers shortened.
