@@ -292,3 +292,9 @@ author only), `Das2021` (ADAPT, MICRO '21, DOI 10.1145/3466752.3480059), `Seif20
 Quantum 6, 774; first author only), `Rudinger2022` (PR Applied 17, 014014), `Hothem2025` (Nat. Commun. 16, DOI
 10.1038/s41467-025-60923-x; article number not recorded), `Singh2023` (Science 380, 1265-1269), `Yan2013` (Nat. Commun. 4, 2337),
 `QUAlibrate2025` (QM open-source framework, release announced 19 May 2025; cited by repository URL).
+
+## Added 15 Dec 2026 (spec-structured final report)
+
+| Key | Verified against | Claim supported |
+|---|---|---|
+| IBMPricing2026 | https://www.ibm.com/quantum/products (fetched 15 Dec 2026) | Pay-As-You-Go "starts at $96 USD / minute", billed per second |

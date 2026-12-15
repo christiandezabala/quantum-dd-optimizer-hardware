@@ -182,3 +182,30 @@ if __name__ == "__main__":
     if "c" in which: fig_scenario_c()
     if "budget" in which: fig_budget()
     if "sched" in which: fig_schedule()
+
+
+def fig_stack():
+    """Where the pipeline sits in the quantum computing stack (schematic, no data)."""
+    from matplotlib.patches import FancyBboxPatch
+    fig, ax = plt.subplots(figsize=(3.45, 3.3))
+    ax.set_xlim(0, 10); ax.set_ylim(0, 10.6); ax.axis("off")
+    layers = [
+        (9.0, "Application: dynamic circuits, error correction", "#f2f2f2", INK),
+        (7.4, "Compiler: inserts DD into idle periods\n(Qiskit, context-aware DD, GraphDD)", "#f2f2f2", INK),
+        (5.25, "This work: decides whether and how to decouple\nfit noise model, back-test, floor and headroom,\nCMA-ES optimizer (AI), pre-registered test", "#dbe9fb", INK),
+        (3.1, "Control system and calibration\n(QM controller, QUA, QUAlibrate)", "#f2f2f2", INK),
+        (1.4, "Quantum processor (transmons; any platform\nwith mid-circuit measurement)", "#f2f2f2", INK),
+    ]
+    h = {9.0: 1.1, 7.4: 1.25, 5.25: 1.75, 3.1: 1.25, 1.4: 1.25}
+    for y, text, fc, tc in layers:
+        hh = h[y]
+        ax.add_patch(FancyBboxPatch((0.2, y - hh / 2), 9.6, hh, boxstyle="round,pad=0.02,rounding_size=0.15",
+                                    fc=fc, ec="#1b64be" if fc != "#f2f2f2" else INK2, lw=1.4 if fc != "#f2f2f2" else 0.8))
+        ax.text(5, y, text, ha="center", va="center", fontsize=6.6, color=tc, linespacing=1.25)
+    # data flow: calibration data up from the control layer; schedule and frame correction up to the compiler
+    for y0, y1, label in ((3.75, 4.35, "calibration data"), (6.15, 6.75, "schedule + frame correction")):
+        ax.annotate("", xy=(5, y1), xytext=(5, y0), arrowprops=dict(arrowstyle="-|>", color="#1b64be", lw=1.1))
+        ax.text(5.25, (y0 + y1) / 2, label, ha="left", va="center", fontsize=5.8, color=INK2, style="italic")
+    fig.tight_layout(pad=0.1)
+    fig.savefig(FIG / "fig_stack.pdf", metadata={"CreationDate": None})
+    plt.close(fig)

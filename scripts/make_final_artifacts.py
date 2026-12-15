@@ -222,14 +222,14 @@ sys.path.insert(0, str(ROOT / "hardware/analysis"))
 sys.path.insert(0, str(ROOT / "src"))
 import make_figures as MF  # noqa: E402
 MF.FIG = ROOT / "figures"
-MF.fig_phase_model(); MF.fig_feedforward(); MF.fig_scenario_c(); MF.fig_schedule()
+MF.fig_phase_model(); MF.fig_feedforward(); MF.fig_scenario_c(); MF.fig_schedule(); MF.fig_stack()
 # QM's three figures used in the report live only in figures/qm_fig_*.pdf (copied once from QM's files; the rest of
 # QM's figures are in hardware/data/figures/).
 print("wrote", sorted(p.name for p in GEN.glob("*.tex")))
 
 # PNG copies for the website (scripts/build_site.py needs figures/<name>.png for every figure in merged.tex)
 import subprocess  # noqa: E402
-for name in ("fig_phase_model", "fig_feedforward", "fig_scenario_c", "fig_schedule_chip2",
+for name in ("fig_phase_model", "fig_feedforward", "fig_scenario_c", "fig_schedule_chip2", "fig_stack",
              "qm_fig_sequence", "qm_fig_chip2_grid", "qm_fig_readout_pulses"):
     subprocess.run(["pdftoppm", "-png", "-r", "150", "-singlefile", str(ROOT / "figures" / f"{name}.pdf"),
                     str(ROOT / "figures" / name)], check=True, stderr=subprocess.DEVNULL)
