@@ -154,3 +154,8 @@ Addresses `docs/archive/RELEASE_REVIEW.md` S1-S15 / N1-N9 and `docs/archive/EVID
   "Proposed next steps". Continuous decoupling stated as untested.
 - Page cap raised from 6 to 10 main pages by the project owner (`scripts/build_report.sh`, docs). Main paper 8 pages +
   7-page supplement; manuscript check passes.
+- 2026-12-14 (late): "is the total error the sum / which is easiest to remove" (a question from the QM call, not a
+  research question) removed from the RQ list and its section dissolved; the error budget and the cost ranking of
+  corrections are now part of the Scenario C results and the discussion (RQs renumbered: Scenario C = RQ6, pulse
+  number/placement/continuous = RQ7). Continuous-decoupling paragraph opens with "only pulsed decoupling was applied".
+  `QMReport2026` reduced to author, title, "Internal report", year.

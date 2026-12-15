@@ -412,15 +412,14 @@ it is calibrated to hardware.
   \item[RQ3] Does optimizing pulse timings and phases beat strong standard DD under generic dephasing (Scenario~A)?
   \item[RQ4] Does any gain survive a known readout-like frequency shift when a frame correction is allowed (Scenario~B)?
   \item[RQ5] Which errors does a neighbour's measurement impose on an idle qubit on hardware, and how large is each?
-  \item[RQ6] Is the total error the sum of these errors, and which of them is the easiest to remove?
-  \item[RQ7] With the simulator calibrated to the measured errors, does the optimizer beat the standard sequences
+  \item[RQ6] With the simulator calibrated to the measured errors, does the optimizer beat the standard sequences
     (Scenario~C)?
-  \item[RQ8] How do the number and placement of pulses, and pulsed versus continuous decoupling, determine the idle
+  \item[RQ7] How do the number and placement of pulses, and pulsed versus continuous decoupling, determine the idle
     qubit's fidelity?
 \end{description}
 
-\paragraph{Scope} RQ1--RQ4 and RQ7 are answered in simulation. RQ5 uses QM's measurements; we designed the protocol and
-analysed the data but did not operate the hardware. RQ6 and RQ8 combine both. No optimized or newly proposed sequence
+\paragraph{Scope} RQ1--RQ4 and RQ6 are answered in simulation. RQ5 uses QM's measurements; we designed the protocol and
+analysed the data but did not operate the hardware. RQ7 combines both. No optimized or newly proposed sequence
 has yet run on hardware. Scenarios, seeds, baselines and decision rules were fixed before each optimization run, every
 arm is scored on held-out noise, and a zero or negative result counts as a valid outcome.
 
@@ -620,46 +619,7 @@ Scenarios A and B, the new noise model adds three ingredients that were not simu
 shift tied to the resonator's dynamics, ZZ phase made random by the ancilla's relaxation, and a dependence on the
 measurement outcome.
 
-\section{Composition and removability of the errors (RQ6)}
-\label{sec:budget}
-\paragraph{Is the total error the sum of the errors?} Only approximately. Small, independent random errors add in
-infidelity to first order ($T_1$ alone gives $\epsilon\approx\gamma/3$). A coherent phase $\phi$ costs about $\phi^2/6$, and two
-coherent phases add as angles before they become infidelity, so they can cancel or compound. We therefore measure each
-error's share by switching it off in the calibrated model and recording the change (Table~\ref{tab:scenc_budget}). With the
-as-run protocol, static ZZ dominates on chip~1 (the 0.44\,rad gathered during $t_{\rm dep}$) and ZZ and the Stark shift dominate on
-chip~2. The budget is visibly non-additive: with A in $|{+}\rangle$ the ZZ phase already separates the two outcomes, so removing A's
-relaxation alone changes little, and where the Stark and ZZ phases partly cancel, removing one of them makes D worse.
-
-\begin{table*}[!t]
-\centering\scriptsize
-\caption{Error budget in the calibrated model: infidelity removed ($10^3\epsilon$) when one error is switched off (fixed VZ, A in
-$|{+}\rangle$, nominal model, 2000 trajectories), for the protocol as run, the best standard schedule and the best optimized
-schedule. A minus sign means removing that error makes D worse, because coherent phases from different errors partly cancel.}
-\label{tab:scenc_budget}
-% >>> BEGIN GENERATED report/generated/scenc_budget.tex (do not edit; python scripts/manuscript.py sync-generated --write)
-\begin{tabular}{@{}l ccc ccc@{}}\toprule
- & \multicolumn{3}{c}{chip 1} & \multicolumn{3}{c}{chip 2}\\\cmidrule(lr){2-4}\cmidrule(lr){5-7}
-Term switched off & as run XY4 & uniform-2 & optimized-2 & as run XY4 & uniform-6 & optimized-6\\\midrule
-Total infidelity ($10^3\epsilon$) & 14.7 & 6.40 & 6.34 & 205.8 & 84.5 & 84.3\\\midrule
-Readout Stark shift (ring-up and ring-down) & $-$0.13 & 0.05 & $-$0.08 & 72.3 & $-$0.21 & $-$1.06\\
-Static ZZ with A & 7.42 & 0.06 & 0.01 & 106.2 & 6.91 & 6.62\\
-A relaxes during the window ($T_1^A$) & 0.00 & 0.06 & 0.07 & 0.66 & 6.94 & 6.67\\
-D's quasi-static noise ($T_2^*$) & 0.12 & 0.00 & 0.00 & 0.55 & 0.00 & 0.00\\
-D's white dephasing ($T_\phi$) & 1.62 & 1.66 & 1.66 & 4.74 & 8.42 & 8.42\\
-D's $T_1$ & 3.74 & 3.79 & 3.79 & 42.2 & 53.6 & 53.6\\
-$\pi$-pulse error $r_p$ & 1.56 & 0.79 & 0.79 & 5.48 & 11.7 & 11.7\\
-\bottomrule\end{tabular}
-% <<< END GENERATED report/generated/scenc_budget.tex
-\end{table*}
-
-\paragraph{Which error is easiest to remove?} Ranked by cost: (i)~the phase that is the same on every run, by a virtual-$Z$,
-at no cost; (ii)~the ZZ and Stark phase gathered during the ring-down, by extending the existing DD sequence through
-$t_{\rm dep}$, a change of schedule only; (iii)~the outcome-dependent remainder, by feedforward, which needs real-time control
-and is limited by A's assignment fidelity; (iv)~$T_1$, white noise and pulse error, by nothing in the schedule. Once DD
-covers the ring-down, chip~1 is left with the floor and chip~2 keeps about $7\times10^{-3}$ of ZZ-with-relaxation error, the only
-part an optimizer can still target.
-
-\section{Benchmark on the hardware-calibrated model: Scenario~C (RQ7)}
+\section{Benchmark on the hardware-calibrated model: Scenario~C (RQ6)}
 \label{sec:scenc}
 \paragraph{Set-up} Scenario~C repeats the benchmark of Part~I with the back-tested model. D is simulated from the start of
 A's readout tone to the end of the ring-down at A's standard readout length and $a_{\rm cal}$: a $1.4\,\mu$s window on chip~1 and
@@ -720,7 +680,40 @@ chip 2, $r_p=2.3\times10^{-3}$, $\Gamma_m=4\times10^4$ & static & uniform-6 & op
 % <<< END GENERATED report/generated/scenc_decision.tex
 \end{table*}
 
-\section{Pulse number, placement, and pulsed versus continuous decoupling (RQ8)}
+\paragraph{Where the remaining error comes from} Switching each error off in the calibrated model shows where the infidelity
+originates (Table~\ref{tab:scenc_budget}). With the protocol as run, static ZZ dominates on chip~1 (the 0.44\,rad gathered
+during $t_{\rm dep}$), and ZZ and the Stark shift dominate on chip~2. The contributions do not simply add: random errors add in
+infidelity to first order, but coherent phases add as angles before they become infidelity, so with A in $|{+}\rangle$ removing A's
+relaxation alone changes little, and where the Stark and ZZ phases partly cancel, removing one of them makes D worse. Once DD
+covers the ring-down, chip~1 is left with the floor, and chip~2 keeps about $7\times10^{-3}$ of ZZ error made random by A's
+relaxation, the only part an optimizer can still target. This ordering also ranks the corrections by cost: the phase common
+to every run is removed for free by a virtual-$Z$; the ring-down phase by extending the existing sequence, a change of
+schedule only; the outcome-dependent remainder by feedforward, which needs real-time control and inherits A's assignment
+errors; and $T_1$, white noise and pulse error by nothing in the schedule.
+
+\begin{table*}[!t]
+\centering\scriptsize
+\caption{Error budget in the calibrated model: infidelity removed ($10^3\epsilon$) when one error is switched off (fixed VZ, A in
+$|{+}\rangle$, nominal model, 2000 trajectories), for the protocol as run, the best standard schedule and the best optimized
+schedule. A minus sign means removing that error makes D worse, because coherent phases from different errors partly cancel.}
+\label{tab:scenc_budget}
+% >>> BEGIN GENERATED report/generated/scenc_budget.tex (do not edit; python scripts/manuscript.py sync-generated --write)
+\begin{tabular}{@{}l ccc ccc@{}}\toprule
+ & \multicolumn{3}{c}{chip 1} & \multicolumn{3}{c}{chip 2}\\\cmidrule(lr){2-4}\cmidrule(lr){5-7}
+Term switched off & as run XY4 & uniform-2 & optimized-2 & as run XY4 & uniform-6 & optimized-6\\\midrule
+Total infidelity ($10^3\epsilon$) & 14.7 & 6.40 & 6.34 & 205.8 & 84.5 & 84.3\\\midrule
+Readout Stark shift (ring-up and ring-down) & $-$0.13 & 0.05 & $-$0.08 & 72.3 & $-$0.21 & $-$1.06\\
+Static ZZ with A & 7.42 & 0.06 & 0.01 & 106.2 & 6.91 & 6.62\\
+A relaxes during the window ($T_1^A$) & 0.00 & 0.06 & 0.07 & 0.66 & 6.94 & 6.67\\
+D's quasi-static noise ($T_2^*$) & 0.12 & 0.00 & 0.00 & 0.55 & 0.00 & 0.00\\
+D's white dephasing ($T_\phi$) & 1.62 & 1.66 & 1.66 & 4.74 & 8.42 & 8.42\\
+D's $T_1$ & 3.74 & 3.79 & 3.79 & 42.2 & 53.6 & 53.6\\
+$\pi$-pulse error $r_p$ & 1.56 & 0.79 & 0.79 & 5.48 & 11.7 & 11.7\\
+\bottomrule\end{tabular}
+% <<< END GENERATED report/generated/scenc_budget.tex
+\end{table*}
+
+\section{Pulse number, placement, and pulsed versus continuous decoupling (RQ7)}
 \label{sec:pulses}
 \paragraph{Number of pulses} Under the measured errors the number of pulses is the strongest single lever
 (Table~\ref{tab:scenc_pulses}). On chip~2, uniform spacing over the window falls from $220\times10^{-3}$ at two pulses to
@@ -764,14 +757,14 @@ pulses cannot cancel the lopsided ring-up and ring-down of the Stark shift, whil
 to 1\% and 0.1\%. Optimization thus substitutes for pulses: it is valuable where pulses are scarce or costly and redundant where
 they are cheap.
 
-\paragraph{Pulsed versus continuous decoupling} Continuous decoupling replaces discrete $\pi$ pulses with an always-on drive
-that locks the qubit along a rotating axis and averages out frequency shifts slower than its Rabi frequency. Two
-features of the measured errors make it a natural candidate here. The ring-down shift is smooth and slow (the resonator
-empties on a microsecond scale), well below achievable Rabi frequencies, and continuous decoupling does not accumulate a
-per-pulse error, which is what limits the pulse count on chip~2. Against that, a continuous drive must hold its amplitude
-and phase stable over the whole window, and its effect on the outcome-dependent phase is not obvious. We have not simulated
-continuous decoupling, and it was not part of QM's runs, so it remains a hypothesis for the next experiment
-(Sec.~\ref{sec:next}).
+\paragraph{Pulsed versus continuous decoupling} Only pulsed decoupling was applied in this work, in simulation and on
+hardware. Continuous decoupling replaces discrete $\pi$ pulses with an always-on drive that locks the qubit along a rotating
+axis and averages out frequency shifts slower than its Rabi frequency, an active form of protection that QM's own research
+compares directly with pulsed sequences. The measured errors favour it on two counts. The ring-down shift is smooth and
+slow (the resonator empties on a microsecond scale), well below achievable Rabi frequencies, and a continuous drive does not
+accumulate a per-pulse error, which is what limits the useful pulse count on chip~2. Its requirements are a drive whose
+amplitude and phase stay stable across the whole window, and its effect on the outcome-dependent phase remains to be
+established; the comparison is set out in Sec.~\ref{sec:next}.
 
 \section{Re-creating the hardware experiment}
 \label{sec:twin}
@@ -851,7 +844,7 @@ the largest uncertainty in the absolute numbers, though it does not change any r
 $a_{\rm cal}$ is A leaving its qubit subspace; until then the operating point should stay at or below $a_{\rm cal}$.
 
 \paragraph{Continuous decoupling} The same comparison with a continuous drive on D during the ring-down, against
-whole-window pulsed DD, would answer the open part of RQ8. On our side this requires extending the simulator to a
+whole-window pulsed DD, would answer the open part of RQ7. On our side this requires extending the simulator to a
 continuous drive and re-running Scenario~C.
 
 \paragraph{Other platforms} The pipeline transfers to any device whose idle-qubit noise during mid-circuit measurement can
@@ -864,10 +857,10 @@ reusable as they stand.
 \paragraph{Answers} RQ1, RQ2: the simulator and the fitting pipeline are internally consistent and predictive. RQ3, RQ4: under
 assumed noise, optimized DD does not beat good standard sequences once frame correction is allowed, because those sequences
 already sit near the floor. RQ5: on hardware, a neighbour's readout mainly adds a coherent, ancilla-dependent phase, most of
-it during the unprotected ring-down; measurement-induced dephasing is below resolution. RQ6: the errors do not add, because
-coherent phases interfere; the easiest to remove, after the free frame correction, is the ring-down phase, by extending DD
-through it. RQ7: under the hardware-calibrated model, optimized DD still fails the pre-registered test against the best
-standard sequence. RQ8: the number of pulses is the strongest lever and its optimum is set by the pulse error; placement
+it during the unprotected ring-down; measurement-induced dephasing is below resolution. RQ6: under the hardware-calibrated
+model, optimized DD still fails the pre-registered test against the best standard sequence; because coherent phases
+interfere rather than add, the gain comes instead from removing the ring-down phase by extending DD through it. RQ7: the
+number of pulses is the strongest lever and its optimum is set by the pulse error; placement
 matters when pulses are few; continuous decoupling is untested.
 
 \paragraph{Significance} The original hypothesis, that a model-optimized sequence would beat standard DD, was not supported in
