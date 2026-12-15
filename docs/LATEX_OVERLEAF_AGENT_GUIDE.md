@@ -67,7 +67,7 @@ PYTHON=python bash scripts/build_report.sh   # needs latexmk, TeX Live (texlive-
 |---|---|
 | `merged.pdf` | Compiled `merged.tex` |
 | `combined_report.pdf` | Byte-identical copy of `merged.pdf`: **the final submission PDF** (main paper + supplement) |
-| `main.pdf` | Pages before the supplement; **hard maximum 6 pages** including references |
+| `main.pdf` | Pages before the supplement; **hard maximum 10 pages** including references (6 for the midterm; raised for the final report on 14 Dec 2026) |
 | `appendix.pdf` | Supplement pages (S-numbered figures, tables, equations) |
 | `overleaf-project.zip` | `merged.tex`, `refs.bib` and the referenced figures, for Overleaf upload |
 

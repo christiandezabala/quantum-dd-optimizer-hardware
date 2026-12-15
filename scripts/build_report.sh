@@ -7,12 +7,12 @@
 # Outputs (all untracked, see .gitignore), in report/:
 #   merged.pdf            compiled from merged.tex (main paper + supplement)
 #   combined_report.pdf   byte copy of merged.pdf (final submission PDF)
-#   main.pdf              pages 1..p-1 (p = page of \label{supp:start}); hard max 6 pages
+#   main.pdf              pages 1..p-1 (p = page of \label{supp:start}); hard max 10 pages (final report)
 #   appendix.pdf          pages p..N (supplement)
 #   overleaf-project.zip  merged.tex + refs.bib + referenced figures (+ README.txt)
 #
 # Fails on: evidence-map drift, manuscript check failure, LaTeX errors, undefined references or
-# citations, missing files, main paper > 6 pages, the unzipped Overleaf project not compiling
+# citations, missing files, main paper > 10 pages, the unzipped Overleaf project not compiling
 # standalone, or merged.tex not compiling from the repository root (Overleaf root-relative paths).
 # This script never modifies report/merged.tex or any other tracked file.
 set -euo pipefail
@@ -21,7 +21,7 @@ ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 REPORT="$ROOT/report"
 PY="${PYTHON:-python3}"
 MS=("$PY" "$ROOT/scripts/manuscript.py" --root "$ROOT")
-MAX_MAIN_PAGES=6
+MAX_MAIN_PAGES=10  # final report: raised from 6 on 14 Dec 2026 by the project owner
 LATEXMK=(latexmk -pdf -halt-on-error -interaction=nonstopmode -file-line-error)
 
 if [[ "${1:-}" == "--clean" ]]; then

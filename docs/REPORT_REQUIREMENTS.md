@@ -40,7 +40,7 @@ No numerical figure, author contribution, test pass count, dependency version, h
 ## Current IEEE submission release requirements (2026-10-28)
 
 - Single canonical source: `report/merged.tex` (main paper + supplement, no `\input`). Edit it on GitHub or in Overleaf (manual GitHub Synchronization); CI only builds and never commits. See `docs/LATEX_OVERLEAF_AGENT_GUIDE.md`.
-- Main paper target: 5 pages, hard maximum 6 pages including references (`report/main.pdf`, pages before the supplement); authors and Columbia emails appear in IEEEtran conference author blocks.
+- Main paper target: 5 pages, hard maximum 6 pages including references (midterm). Final report (15 Dec 2026): the project owner raised the maximum to 10 pages to integrate the hardware data (`report/main.pdf`, pages before the supplement); authors and Columbia emails appear in IEEEtran conference author blocks.
 - Supplement: follows the bibliography in the same file via `\ddoptsupplement{...}`, S-numbered figures/tables/equations, lettered sections, same reference list.
 - Final submission PDF: `report/combined_report.pdf`, a byte-identical copy of `report/merged.pdf` (main + supplement). PDFs are CI artifacts (report-pdf) and Pages-site links, not tracked in git.
 - `scripts/build_report.sh` runs `python scripts/manuscript.py check`, compiles `merged.tex` (also from the repository root, as Overleaf does), fails on LaTeX errors, undefined references/citations, missing figures or a main paper over 6 pages, splits `main.pdf`/`appendix.pdf`, and builds and test-compiles `overleaf-project.zip`.

@@ -141,3 +141,16 @@ Addresses `docs/archive/RELEASE_REVIEW.md` S1-S15 / N1-N9 and `docs/archive/EVID
   acknowledgements only); the project's own checkpoint documents are described as stages, not cited.
   `Midterm2026` and `PreRead2026` removed from `report/refs.bib`.
 - Main paper 6 pages (limit 6) + 8-page supplement; `manuscript.py check` passes; tests 321 passed, 1 skipped.
+
+## 2026-12-14 (night) Report restructured around the hardware pipeline
+- Title: "Model-Based Optimization of Dynamical Decoupling During Mid-Circuit Measurement: Hardware-Calibrated Noise
+  Models and Reproducible Baselines" (platform-agnostic; superconducting-specific wording limited to the device model).
+- Main paper reorganised as a pipeline (characterize, fit, back-test, floor/headroom, pre-registered benchmark, next
+  experiment) with Part I (synthetic, RQ1-RQ4) and Part II (hardware-calibrated, RQ5-RQ8). RQ5-RQ8 follow the team's
+  call notes: which errors the hardware shows, whether they add and which is easiest to remove, whether the optimizer
+  beats canonical sequences under them, and how pulse number/placement and pulsed vs continuous decoupling matter.
+- New generated table `report/generated/scenc_pulses.tex` (infidelity vs pulse count, from the pinned Scenario C runs);
+  budget and decision tables moved into the main paper. Section for QM rewritten formally; "what we need" replaced by
+  "Proposed next steps". Continuous decoupling stated as untested.
+- Page cap raised from 6 to 10 main pages by the project owner (`scripts/build_report.sh`, docs). Main paper 8 pages +
+  7-page supplement; manuscript check passes.
