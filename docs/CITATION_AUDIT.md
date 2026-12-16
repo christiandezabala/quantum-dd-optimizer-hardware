@@ -298,3 +298,5 @@ Quantum 6, 774; first author only), `Rudinger2022` (PR Applied 17, 014014), `Hot
 | Key | Verified against | Claim supported |
 |---|---|---|
 | IBMPricing2026 | https://www.ibm.com/quantum/products (fetched 15 Dec 2026) | Pay-As-You-Go "starts at $96 USD / minute", billed per second |
+
+- IBMPricing2026 note shortened in the bibliography to "Pay-As-You-Go plan, accessed 15 Dec. 2026"; the $96/minute figure is stated in the text.

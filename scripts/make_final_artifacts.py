@@ -207,7 +207,7 @@ for key, lab, chip, rp0 in (("c1", r"chip 1, $r_p=4\times10^{-4}$", "chip1", Fal
         cells = []
         for n in NS:
             k = f"{fam}-{n} | static VZ"
-            cells.append(e(float(np.mean(R[key]["arms"][k]["eval"]))) if k in R[key]["arms"] else "--")
+            cells.append(e(float(np.mean(R[key]["arms"][k]["eval"]))) if k in R[key]["arms"] else "n/a")
         lines.append(f"{lab if j == 0 else ''} & {fam} & " + " & ".join(cells) + r"\\")
     lines.append(r" & floor & " + " & ".join(e(_fl(m_, n)) for n in NS) + r"\\")
     lines.append(r"\addlinespace")
@@ -222,14 +222,14 @@ sys.path.insert(0, str(ROOT / "hardware/analysis"))
 sys.path.insert(0, str(ROOT / "src"))
 import make_figures as MF  # noqa: E402
 MF.FIG = ROOT / "figures"
-MF.fig_phase_model(); MF.fig_feedforward(); MF.fig_scenario_c(); MF.fig_schedule(); MF.fig_stack()
+MF.fig_phase_model(); MF.fig_feedforward(); MF.fig_scenario_c(); MF.fig_schedule(); MF.fig_stack(); MF.fig_decision_rule()
 # QM's three figures used in the report live only in figures/qm_fig_*.pdf (copied once from QM's files; the rest of
 # QM's figures are in hardware/data/figures/).
 print("wrote", sorted(p.name for p in GEN.glob("*.tex")))
 
 # PNG copies for the website (scripts/build_site.py needs figures/<name>.png for every figure in merged.tex)
 import subprocess  # noqa: E402
-for name in ("fig_phase_model", "fig_feedforward", "fig_scenario_c", "fig_schedule_chip2", "fig_stack",
+for name in ("fig_phase_model", "fig_feedforward", "fig_scenario_c", "fig_schedule_chip2", "fig_stack", "fig_decision_rule",
              "qm_fig_sequence", "qm_fig_chip2_grid", "qm_fig_readout_pulses"):
     subprocess.run(["pdftoppm", "-png", "-r", "150", "-singlefile", str(ROOT / "figures" / f"{name}.pdf"),
                     str(ROOT / "figures" / name)], check=True, stderr=subprocess.DEVNULL)

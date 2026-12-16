@@ -184,3 +184,17 @@ Addresses `docs/archive/RELEASE_REVIEW.md` S1-S15 / N1-N9 and `docs/archive/EVID
 - Shortened to 8 main pages including references: condensed related work, abstract, next steps and discussion; moved the
   error-source, error-budget and pulse-count tables to the supplement (Appendix F); dropped redundant arXiv URLs from
   references to published papers.
+
+## 2026-12-15 (evening) — language and structure revision of the final report
+- Removed every em-dash and semicolon from the paper (main text, supplement, generated captions, figures); colons remain only
+  in math and the IEEE paragraph headings. Abstract and index-term headers no longer use dashes; repeated author names in the
+  bibliography are printed in full; empty table cells read "n/a" or "none".
+- Plain scientific wording throughout ("standard DD is good enough" instead of "no headroom"; "pulse schedule" spelled out).
+- Abstract states the research question directly and reports the synthetic result as a finding.
+- Project progression rewritten as Stages 1 to 5. Research questions reduced to three (old RQ3, RQ5, RQ6 renumbered RQ1 to
+  RQ3); the simulator and fitting checks remain as a validation paragraph in Part I.
+- Scope lists the tuned variables (pulse times and phases), the swept variable (pulse count) and the fixed ones.
+- Willow paragraph shortened and illustrated with a new figure (`fig_decision_rule`, from run
+  willow_mid_20261213T232009Z_926e3a8cfa5d) showing the optimization gain against Gamma_m, the decision bands and QM's bound.
+- Acceptance criterion now states that its 0.2 margin equals the largest error of the re-created experiment.
+- References with more than four authors use "et al."; main paper is 8 pages including references.

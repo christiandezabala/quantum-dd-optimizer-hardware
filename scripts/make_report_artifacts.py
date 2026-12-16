@@ -122,9 +122,9 @@ def g3(run: dict) -> None:
                      f" & ${r['z_dt1ns']:+.2f}$ & {'yes' if r['pass_primary'] else 'no'} \\\\")
     write("g3_table.tex", r"""\begin{table}[t]
 \centering\scriptsize\setlength{\tabcolsep}{3pt}
-\caption{Gate G3: Monte-Carlo (finite-pulse simulator, %d noise trajectories per row, $dt=1$\,ns)
+\caption{Gate G3. Monte-Carlo (finite-pulse simulator, %d noise trajectories per row, $dt=1$\,ns)
 versus filter-function prediction $r=(1-e^{-\chi/2})/3$, Scenario~A Gaussian noise without $T_1$ or
-control errors, $T=2\,\mu$s. Pass criterion: $|r_{\rm MC}-r_{\rm FF}|\le1.96\,\mathrm{SE}+$quadrature error.
+control errors, $T=2\,\mu$s. The pass criterion is $|r_{\rm MC}-r_{\rm FF}|\le1.96\,\mathrm{SE}+$quadrature error.
 Run \texttt{%s}.}
 \label{tab:g3}
 \begin{tabular}{@{}lcccc@{}}\toprule
@@ -188,24 +188,25 @@ def bench_table(summs: list[tuple[str, dict, str]], se: tuple[float, float]) -> 
     for title, summ, run_id in summs:
         for n, e in sorted(summ.items()):
             b = e["baselines"]
-            cells = [m3(b[k]) if k in b else "---" for k in ("free", "cpmg", "xy4", "xy8", "udd")]
+            cells = [m3(b[k]) if k in b else "n/a" for k in ("free", "cpmg", "xy4", "xy8", "udd")]
             mc = []
             for m in ("timing", "phase", "both"):
                 rs = e["modes"].get(m, [])
                 ratios = [x["ratio"] for x in rs]
-                mc.append(f"{m3(float(np.mean([x['eps_opt'] for x in rs])))} ({min(ratios):.3f}--{max(ratios):.3f})" if rs else "---")
+                mc.append(f"{m3(float(np.mean([x['eps_opt'] for x in rs])))} ({min(ratios):.3f}--{max(ratios):.3f})" if rs else "n/a")
             short = "A" if title.startswith("Scenario A") else "B (virtual-$Z$)"
             rows.append(f"{short if n == min(summ) else ''} & {n} & {' & '.join(cells)} & {sel_label(e)} & " + " & ".join(mc) + r" \\")
         rows.append(r"\addlinespace")
-    ids = "; ".join(r"\texttt{" + rid.replace("_", r"\_") + "}" for _, _, rid in summs)
+    ids = ", ".join(r"\texttt{" + rid.replace("_", r"\_") + "}" for _, _, rid in summs)
     write("bench_table.tex", r"""\begin{table*}[t]
 \centering\scriptsize\setlength{\tabcolsep}{4pt}
-\caption{Held-out benchmark at $T=2\,\mu$s, $w=32$\,ns: infidelity $10^3\epsilon$ averaged over test seeds
-9001--9005 (1024 trajectories each; MC standard error of each 5-seed mean $\le%.1f\%%$ of $\epsilon$, per seed $\le%.1f\%%$). ``Sel.'' = baseline
-selected by the pre-registered training-only rule. CMA-ES: mean $\epsilon$ over 3 independent training runs and,
+\caption{Held-out benchmark at $T=2\,\mu$s and $w=32$\,ns. Entries are the infidelity $10^3\epsilon$ averaged over test seeds
+9001 to 9005 (1024 trajectories each, MC standard error of each 5-seed mean $\le%.1f\%%$ of $\epsilon$ and of each seed $\le%.1f\%%$).
+``Sel.'' is the baseline selected by the pre-registered training-only rule. CMA-ES gives the mean $\epsilon$ over 3 independent
+training runs and,
 in parentheses, the range of $\epsilon_{\rm sel}/\epsilon_{\rm CMA}$ over runs ($>1$ favours CMA-ES).
 Scenario~B arms all use virtual-$Z$ from the nominal Stark profile. UDD-16 is infeasible on the grid
-(Table~\ref{tab:feasibility}). Runs: %s.}
+(Table~\ref{tab:feasibility}). Runs %s.}
 \label{tab:bench}
 \begin{tabular}{@{}lc ccccc c ccc@{}}\toprule
  & & \multicolumn{5}{c}{Canonical baselines} & & \multicolumn{3}{c}{CMA-ES (ratio range)}\\
@@ -231,17 +232,17 @@ def main_table(summs: dict[str, dict], floors: dict[str, float], run_ids: list[s
             rows.append(f"{short if n == min(summ) else ''} & {n} & {sel_label(e)} & {sel_eps(e)} & "
                         f"{head:.1f} & " + " & ".join(rr) + r" \\")
         rows.append(r"\addlinespace")
-    ids = "; ".join(r"\texttt{" + rid.replace("_", r"\_") + "}" for rid in run_ids)
+    ids = ", ".join(r"\texttt{" + rid.replace("_", r"\_") + "}" for rid in run_ids)
     write("main_table.tex", r"""\begin{table}[t]
 \centering\scriptsize\setlength{\tabcolsep}{3pt}
-\caption{Held-out summary at $T=2\,\mu$s (test seeds 9001--9005). Sel.: baseline chosen by the
-pre-registered training-only rule; $\epsilon_{\rm sel}$ in units of $10^{-3}$. Headroom: largest possible
+\caption{Held-out summary at $T=2\,\mu$s (test seeds 9001--9005). Sel. is the baseline chosen by the
+pre-registered training-only rule, with $\epsilon_{\rm sel}$ in units of $10^{-3}$. Max. gain is the largest possible
 relative reduction $1-\epsilon_{\rm floor}/\epsilon_{\rm sel}$ (\%%) if the $T_1$-plus-white-noise floor were
 reached. Ratio $\epsilon_{\rm sel}/\epsilon_{\rm CMA}$ ranges over 3 training runs ($>1$ favours CMA-ES).
-Scenario~B arms use virtual-$Z$. Runs: %s.}
+Scenario~B arms use virtual-$Z$. Runs %s.}
 \label{tab:main}
 \begin{tabular}{@{}cccccccc@{}}\toprule
-Scen. & $n$ & Sel. & $\epsilon_{\rm sel}$ & Headroom & timing-only & phase-only & timing+phase\\\midrule
+Scen. & $n$ & Sel. & $\epsilon_{\rm sel}$ & Max. gain & timing-only & phase-only & timing+phase\\\midrule
 %s
 \bottomrule\end{tabular}\end{table}
 """ % (ids, "\n".join(rows[:-1])))
@@ -340,7 +341,7 @@ def feasibility(cfg: dict) -> None:
                     ok.append(fam.upper())
                 elif not om.get(fam, "").startswith("not applicable"):
                     bad.append(fam.upper())
-            rows.append(f"{T*1e6:.0f} & {n} & {', '.join(ok)} & {', '.join(bad) or '---'} & {max(shifts)*1e9:.1f} & {min(gaps)*1e9:.0f} \\\\")
+            rows.append(f"{T*1e6:.0f} & {n} & {', '.join(ok)} & {', '.join(bad) or 'none'} & {max(shifts)*1e9:.1f} & {min(gaps)*1e9:.0f} \\\\")
     # explicit refusal example from the master prompt
     try:
         sequences.cpmg(16, 500e-9, 40e-9)
@@ -350,9 +351,9 @@ def feasibility(cfg: dict) -> None:
     write("feasibility_table.tex", r"""\begin{table}[t]
 \centering\scriptsize
 \caption{Timing feasibility, square $\pi$ pulses $w=%g$\,ns, guard %g\,ns, pulse starts snapped to a
-%g\,ns grid (assumed controller tick). ``Shift'' = largest change of a pulse centre caused by grid
-snapping; ``min gap'' = smallest free gap over feasible families. Infeasible: edge pulses violate the guard after
-snapping. Control check: 16$\times$40\,ns pulses in a 500\,ns window is %s by validation.}
+%g\,ns grid (assumed controller tick). ``Shift'' is the largest change of a pulse centre caused by grid
+snapping, and ``min gap'' is the smallest free gap over feasible families. A sequence is infeasible when its edge pulses
+violate the guard after snapping. As a control check, 16$\times$40\,ns pulses in a 500\,ns window is %s by validation.}
 \label{tab:feasibility}
 \begin{tabular}{@{}cclccc@{}}\toprule
 $T$ ($\mu$s) & $n$ & Feasible & Infeasible & Max shift (ns) & Min gap (ns)\\\midrule
@@ -455,9 +456,9 @@ def scen_b(run: dict) -> None:
                 macro(f"RobB{nn}VzBest", fmt(min(vz)), f"Scenario B n={n}: best-case eps of virtual-Z only over perturbations", run, "Results", "9001-9005")
     write("robustness_table.tex", r"""\begin{table}[t]
 \centering\scriptsize\setlength{\tabcolsep}{3pt}
-\caption{Scenario~B robustness (pre-registered sweep): worst-case $10^3\epsilon$ over 10 perturbed Stark
-profiles (amplitude $\times\{0.8,\dots,1.2\}$, timing $\pm\{50,100\}$\,ns and nominal), virtual-$Z$ always from the
-nominal profile; CMA-ES values for training runs 101/102/103, and in how many of the 10 perturbations
+\caption{Scenario~B robustness (pre-registered sweep). Entries are the worst-case $10^3\epsilon$ over 10 perturbed Stark
+profiles (amplitude $\times\{0.8,\dots,1.2\}$, timing $\pm\{50,100\}$\,ns and nominal), with virtual-$Z$ always taken from the
+nominal profile. CMA-ES values are given for training runs 101, 102 and 103, together with how many of the 10 perturbations
 CMA-ES beats the selected DD + virtual-$Z$. Run \texttt{%s}.}
 \label{tab:robustness}
 \begin{tabular}{@{}clcccc@{}}\toprule
@@ -527,10 +528,10 @@ def spectroscopy(run: dict) -> None:
     macro("SpecTruthTtwoHahn", f"{tt['T2_hahn']*1e6:.2f}", "truth T2 Hahn (Scenario A incl. T1)", run, "Results")
     write("spectroscopy_table.tex", r"""\begin{table*}[t]
 \centering\scriptsize
-\caption{Synthetic spectroscopy (gate G4): held-out RMSE of $P(+)$ relative to the shot-noise floor,
-95\%% predictive coverage on %d held-out points, and $1/e$ times (fit [95\%% bootstrap CI], $\mu$s;
-$^\ast$ = CI excludes truth). Truth: $T_2^\ast=%.2f\,\mu$s, $T_2^{\rm Hahn}=%.2f\,\mu$s.
-``telegraph'' = Lorentzian replaced by telegraph noise (misspecification control). Seeds
+\caption{Synthetic spectroscopy (gate G4). Held-out RMSE of $P(+)$ relative to the shot-noise floor,
+95\%% predictive coverage on %d held-out points, and $1/e$ times (fit [95\%% bootstrap CI], $\mu$s,
+with $^\ast$ marking a CI that excludes the true value). The true values are $T_2^\ast=%.2f\,\mu$s and $T_2^{\rm Hahn}=%.2f\,\mu$s.
+``telegraph'' replaces the Lorentzian with telegraph noise as a misspecification control. Seeds
 5001/5002/5003, $n_{\rm boot}=%d$. Run \texttt{%s}.}
 \label{tab:spectroscopy}
 \begin{tabular}{@{}llccccc@{}}\toprule
@@ -557,15 +558,15 @@ def ablation_table(runs: dict) -> None:
             cells = []
             for m in ("timing", "phase", "both"):
                 rs = e["modes"].get(m, [])
-                cells.append(f"{min(x['ratio'] for x in rs):.3f}--{max(x['ratio'] for x in rs):.3f}" if rs else "---")
+                cells.append(f"{min(x['ratio'] for x in rs):.3f}--{max(x['ratio'] for x in rs):.3f}" if rs else "n/a")
             rows.append(f"{name if n == min(smm) else ''} & {n} & {sel_label(e)} & {sel_eps(e)} & "
                         f"{m3(fl)} & " + " & ".join(cells) + r" \\")
         rows.append(r"\addlinespace")
     write("ablation_table.tex", r"""\begin{table*}[t]
 \centering\scriptsize
-\caption{Held-out comparison across scenario variants (test seeds 9001--9005). Ratio
-$=\epsilon_{\rm selected}/\epsilon_{\rm CMA}$ (range over 3 training runs; $>1$ favours CMA-ES).
-Floor = analytic $T_1$ amplitude damping composed with white dephasing over $T$ (pulse-independent).
+\caption{Held-out comparison across scenario variants (test seeds 9001--9005). The ratio
+$\epsilon_{\rm selected}/\epsilon_{\rm CMA}$ is the range over 3 training runs, and a value above 1 favours CMA-ES.
+Floor is the analytic $T_1$ amplitude damping composed with white dephasing over $T$ (pulse-independent).
 $^\dagger$Post-hoc exploratory ablations added after seeing the pre-registered results.}
 \label{tab:ablation}
 \begin{tabular}{@{}lcccc ccc@{}}\toprule
@@ -595,10 +596,10 @@ def model_based(run: dict) -> None:
         macro(f"MB{tag}{nn}RatioHi", f"{max(rat):.3f}", f"model-based: trained on {src}, n={n}: max ratio on truth", run, "Results", "9001-9005")
     write("model_based_table.tex", r"""\begin{table}[t]
 \centering\scriptsize\setlength{\tabcolsep}{3pt}
-\caption{Model-based pipeline: baseline selection and CMA-ES (timing+phase) trained on the noise
+\caption{Model-based pipeline. Baseline selection and CMA-ES (timing+phase) trained on the noise
 model in column 1, all arms evaluated on the \textnormal{\emph{true}} Scenario~A model (test seeds 9001--9005).
-Fitted models come from run \texttt{%s}. Ratio as in Table~\ref{tab:ablation}; CI = envelope of pooled
-paired-bootstrap 95\%% intervals over the 3 training runs. Run \texttt{%s}.}
+Fitted models come from run \texttt{%s}. The ratio is defined as in Table~\ref{tab:ablation}, and CI is
+the envelope of pooled paired-bootstrap 95\%% intervals over the 3 training runs. Run \texttt{%s}.}
 \label{tab:model_based}
 \begin{tabular}{@{}lcccccc@{}}\toprule
 Training model & $n$ & Sel. & $10^3\epsilon_{\rm sel}$ & $10^3\epsilon_{\rm CMA}$ & Ratio & CI envelope\\\midrule

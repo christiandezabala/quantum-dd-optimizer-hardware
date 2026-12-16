@@ -190,11 +190,11 @@ def fig_stack():
     fig, ax = plt.subplots(figsize=(3.45, 3.3))
     ax.set_xlim(0, 10); ax.set_ylim(0, 10.6); ax.axis("off")
     layers = [
-        (9.0, "Application: dynamic circuits, error correction", "#f2f2f2", INK),
-        (7.4, "Compiler: inserts DD into idle periods\n(Qiskit, context-aware DD, GraphDD)", "#f2f2f2", INK),
-        (5.25, "This work: decides whether and how to decouple\nfit noise model, back-test, floor and headroom,\nCMA-ES optimizer (AI), pre-registered test", "#dbe9fb", INK),
+        (9.0, "Application layer (dynamic circuits, error correction)", "#f2f2f2", INK),
+        (7.4, "Compiler, which inserts DD into idle periods\n(Qiskit, context-aware DD, GraphDD)", "#f2f2f2", INK),
+        (5.25, "This work, which decides whether and how to decouple\nfit and back-test noise model, compute noise floor,\nCMA-ES optimizer (AI), pre-registered test", "#dbe9fb", INK),
         (3.1, "Control system and calibration\n(QM controller, QUA, QUAlibrate)", "#f2f2f2", INK),
-        (1.4, "Quantum processor (transmons; any platform\nwith mid-circuit measurement)", "#f2f2f2", INK),
+        (1.4, "Quantum processor (transmons, or any platform\nwith mid-circuit measurement)", "#f2f2f2", INK),
     ]
     h = {9.0: 1.1, 7.4: 1.25, 5.25: 1.75, 3.1: 1.25, 1.4: 1.25}
     for y, text, fc, tc in layers:
@@ -203,9 +203,58 @@ def fig_stack():
                                     fc=fc, ec="#1b64be" if fc != "#f2f2f2" else INK2, lw=1.4 if fc != "#f2f2f2" else 0.8))
         ax.text(5, y, text, ha="center", va="center", fontsize=6.6, color=tc, linespacing=1.25)
     # data flow: calibration data up from the control layer; schedule and frame correction up to the compiler
-    for y0, y1, label in ((3.75, 4.35, "calibration data"), (6.15, 6.75, "schedule + frame correction")):
+    for y0, y1, label in ((3.75, 4.35, "calibration data"), (6.15, 6.75, "pulse schedule and frame correction")):
         ax.annotate("", xy=(5, y1), xytext=(5, y0), arrowprops=dict(arrowstyle="-|>", color="#1b64be", lw=1.1))
         ax.text(5.25, (y0 + y1) / 2, label, ha="left", va="center", fontsize=5.8, color=INK2, style="italic")
     fig.tight_layout(pad=0.1)
     fig.savefig(FIG / "fig_stack.pdf", metadata={"CreationDate": None})
+    plt.close(fig)
+
+
+WILLOW_MID_RUN = "willow_mid_20261213T232009Z_926e3a8cfa5d"
+
+
+def fig_decision_rule():
+    """Willow re-target: CMA-ES gain vs measurement-induced dephasing rate, the decision rule and QM's measured bound."""
+    import json, math
+    P = json.load(open(Path(__file__).resolve().parents[2] / "results" / WILLOW_MID_RUN / "payload.json"))
+    conds = P["conditions"]
+    gs = sorted({c["measurement"]["gamma_m"] for c in conds})
+    lab = ["0" if g == 0 else {1e4: "$10^4$", 3e4: "$3{\\cdot}10^4$", 1e5: "$10^5$", 3e5: "$3{\\cdot}10^5$",
+                               1e6: "$10^6$"}[g] for g in gs]
+    x = list(range(len(gs)))
+    fig, ax = plt.subplots(figsize=(3.45, 2.25))
+    ix = {g: i for i, g in enumerate(gs)}
+    lo_edge, hi_edge = ix[1e5], ix[3e5]
+    ax.axvspan(-0.5, lo_edge, color="#e8e8e8", lw=0)
+    ax.axvspan(hi_edge, len(gs) - 0.5, color="#dbe9fb", lw=0)
+    ax.text((lo_edge - 0.5) / 2, 1.135, "standard DD\nis enough", ha="center", va="center", fontsize=6.3, color=INK)
+    ax.text((hi_edge + len(gs) - 0.5) / 2, 1.135, "test optimized\nDD on hardware", ha="center", va="center",
+            fontsize=6.3, color=INK)
+    qm = ix[3e4] + math.log(4e4 / 3e4) / math.log(1e5 / 3e4)
+    ax.annotate("", xy=(-0.4, 0.875), xytext=(qm, 0.875),
+                arrowprops=dict(arrowstyle="-|>", color="#b3261e", lw=1.0))
+    ax.plot([qm, qm], [0.86, 0.89], color="#b3261e", lw=1.2)
+    ax.text(qm + 0.08, 0.875, "QM measured\n(both chips)", ha="left", va="center", fontsize=6.0, color="#b3261e")
+    for k, (n, col) in enumerate(((4, "#257de0"), (8, "#f47230"))):
+        cs = [[c for c in conds if c["n"] == n and c["measurement"]["gamma_m"] == g][0] for g in gs]
+        r = [c["comparison_opt_vs_selected"]["ratio"] for c in cs]
+        lo = [c["comparison_opt_vs_selected"]["ratio_ci"][0] for c in cs]
+        hi = [c["comparison_opt_vs_selected"]["ratio_ci"][1] for c in cs]
+        xs = [xx + (k - 0.5) * 0.2 for xx in x]
+        ax.errorbar(xs, r, yerr=[[a - b for a, b in zip(r, lo)], [b - a for a, b in zip(r, hi)]], fmt="o", ms=3.2,
+                    color=col, capsize=1.8, lw=0.9, label=f"{n} pulses")
+    ax.axhline(1, color=INK, lw=0.7)
+    ax.set_xlim(-0.5, len(gs) - 0.5)
+    ax.set_ylim(0.84, 1.2)
+    ax.set_xticks(x, lab, fontsize=6.5)
+    ax.tick_params(axis="y", labelsize=6.5)
+    ax.set_xlabel(r"measurement-induced dephasing rate $\Gamma_m$ (s$^{-1}$)", fontsize=7)
+    ax.set_ylabel("gain from optimization\n" + r"($\epsilon_{\rm standard}/\epsilon_{\rm optimized}$)", fontsize=7)
+    ax.legend(fontsize=6, loc="upper left", bbox_to_anchor=(0.0, 0.80), frameon=False)
+    for s_ in ("top", "right"):
+        ax.spines[s_].set_visible(False)
+    fig.tight_layout(pad=0.2)
+    fig.savefig(FIG / "fig_decision_rule.pdf", metadata={"CreationDate": None})
+    fig.savefig(FIG / "fig_decision_rule.png", dpi=200)
     plt.close(fig)
